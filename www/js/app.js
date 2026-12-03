@@ -9,6 +9,7 @@ import { FORMATIONS, WARNINGS } from './content/home.js';
 import { LESSONS, COMING } from './content/lessons.js';
 import { renderDiagrams } from './diagrams.js';
 import { WEB_BUILD } from './build-flags.js';
+import { dialSvg, crossSvg, unwrap } from './luopan.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -243,9 +244,9 @@ function renderHomeIntro() {
     <p class="note">${t('Everything stays on this device. Nothing is sent anywhere.')}</p>`;
 }
 
-function renderHomeForm(id) {
+function renderHomeForm(id, facing = null) {
   const homes = loadHomes();
-  const h = homes.find((x) => x.id === id) || { name: '', facing: null, year: null, afterLiChun: null, replacement: 'auto' };
+  const h = homes.find((x) => x.id === id) || { name: '', facing, year: null, afterLiChun: null, replacement: 'auto' };
   setTitle(id ? t('Edit home') : t('Add your home'), true);
   const thisYear = new Date().getFullYear();
   view.innerHTML = `
@@ -393,7 +394,7 @@ function renderHome(id) {
 
 function routeHome(arg) {
   const [a, b] = String(arg || '').split('/');
-  if (a === 'new') return renderHomeForm(null);
+  if (a === 'new') return renderHomeForm(null, Number(b) >= 0 && Number(b) < 360 ? Number(b) : null);
   if (a === 'edit') return renderHomeForm(b);
   if (a) return renderHome(a);
   const homes = loadHomes();
@@ -401,6 +402,104 @@ function routeHome(arg) {
   return renderHomeIntro();
 }
 
+
+// ---------- Compass ----------
+// A luopan-style dial: with a phone compass it turns live; without one (or on hold) it can be turned by hand.
+let viewCleanup = null; // called by the router when the screen changes (stops the compass)
+const COMPASS_KEY = 'fsa.compass';
+function renderCompass() {
+  setTitle(t('Compass'));
+  let deg = (() => { const v = Number(localStorage.getItem(COMPASS_KEY)); return v >= 0 && v < 360 ? v : 180; })();
+  let shown = deg, live = false, held = false, stop = null, lastSpread = null, gotReading = false, waitTimer = null;
+  view.innerHTML = `
+    <div class="lp-wrap" id="lp">
+      <svg viewBox="0 0 400 400" class="lp-svg" role="img" aria-label="${esc(t('Compass dial'))}">
+        <g id="lp-dial" style="transform: rotate(${-deg}deg)">${dialSvg(dirShort)}</g>${crossSvg()}
+      </svg>
+    </div>
+    <div class="card lp-read" aria-live="polite">
+      <div class="lp-deg" id="lp-deg">–</div>
+      <div id="lp-facing"></div>
+      <div class="small muted" id="lp-sitting"></div>
+      <div id="lp-warn"></div>
+      <div class="small muted" id="lp-status"></div>
+    </div>
+    <div class="row lp-btns">
+      <button class="btn" type="button" id="lp-start">${t('Start the compass')}</button>
+      <button class="btn secondary" type="button" id="lp-hold" hidden>${t('Hold')}</button>
+    </div>
+    <div class="row lp-fine">
+      <button class="btn secondary" type="button" data-step="-1" aria-label="−1°">−1°</button>
+      <input id="lp-in" type="number" inputmode="decimal" min="0" max="359.5" step="0.5" aria-label="${esc(t('Direction in degrees'))}">
+      <button class="btn secondary" type="button" data-step="1" aria-label="+1°">+1°</button>
+    </div>
+    <button class="btn block" type="button" id="lp-use" style="margin-top:12px">${t('Use as the facing of a new home')}</button>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">${t('How to measure')}</h3>
+      <p>${t('Stand outside, a few steps from the front door, with your back to the building. Hold the phone flat at waist height, its top edge pointing straight out, away from the building: the red line at the top then shows the facing, the bottom end the sitting.')}</p>
+      <p>${t('Keep away from cars, railings, steel doors and other metal. Measure three times at different spots; if the readings differ by more than a few degrees, trust a real compass.')}</p>
+      <p class="small muted">${t('Feng shui uses the magnetic compass, so the reading is not corrected to true north. No compass on this device? Turn the dial with your finger or type the degrees.')}</p>
+    </div>`;
+  const dial = $('#lp-dial'), input = $('#lp-in');
+  const status = (s) => { $('#lp-status').textContent = s; };
+  const show = (d, fromInput = false) => {
+    deg = ((d % 360) + 360) % 360;
+    shown = unwrap(shown, deg);
+    dial.style.transform = `rotate(${-shown}deg)`;
+    const f = mountainAt(deg), s = mountainAt(deg + 180), m = f.mountain;
+    $('#lp-deg').textContent = fmtDeg(f.degrees);
+    $('#lp-facing').innerHTML = `<b>${esc(dirName(m.palace))} ${m.sub}</b> · ${m.name} ${m.zh} <span class="small muted">(${esc(degRange(m))})</span>`;
+    $('#lp-sitting').textContent = t('Facing {f} – sitting {s}', { f: mountainCode(m), s: `${mountainCode(s.mountain)} · ${s.mountain.name} ${s.mountain.zh}` });
+    const off = Math.abs(f.offset);
+    const warn = f.toPalaceEdge < 1.5 ? t('On the line between two palaces (大空亡)') : f.toMountainEdge < 1.5 ? t('On the line between two mountains (小空亡)')
+      : off > 4.5 ? t('{d} from the centre of the mountain: the app uses replacement stars here (替卦).', { d: fmtDeg(off) }) : '';
+    $('#lp-warn').innerHTML = warn ? `<p class="tip" style="margin:8px 0 0">${esc(warn)}</p>` : '';
+    view.querySelectorAll('.lp-m').forEach((p) => p.classList.toggle('on', Number(p.dataset.m) === m.index));
+    view.querySelectorAll('.lp-p').forEach((p) => p.classList.toggle('on', p.dataset.p === m.palace));
+    if (!fromInput) input.value = Math.round(deg * 2) / 2;
+    try { localStorage.setItem(COMPASS_KEY, String(Math.round(deg * 10) / 10)); } catch { /* ignore */ }
+  };
+  const manual = (d, fromInput = false) => { if (live && !held) setHeld(true); show(d, fromInput); };
+  const setHeld = (h) => {
+    held = h;
+    $('#lp-hold').textContent = held ? t('Follow the compass') : t('Hold');
+    if (held) status(t('Held. Turn the dial by hand to fine-tune, or follow the compass again.'));
+  };
+  show(deg);
+
+  $('#lp-start').addEventListener('click', async () => {
+    try {
+      stop = await startCompass((r) => {
+        gotReading = true; lastSpread = r.spread;
+        if (held) return;
+        show(r.mean);
+        status(r.spread > 5 ? t('Unsteady reading – move away from metal and hold still') : t('Steady reading (±{s})', { s: fmtDeg(r.spread) }));
+      });
+      live = true;
+      if (!view.contains($('#lp-start'))) { stop(); return; } // the screen changed while asking for permission
+      $('#lp-start').hidden = true; $('#lp-hold').hidden = false;
+      status(t('Waiting for the compass…'));
+      waitTimer = setTimeout(() => { if (!gotReading) status(t('No compass readings on this device. Turn the dial by hand or type the degrees.')); }, 3000);
+    } catch (e) {
+      status(e.message === 'denied' ? t('The compass was not allowed. Turn the dial by hand or type the degrees.') : t('No compass readings on this device. Turn the dial by hand or type the degrees.'));
+    }
+  });
+  $('#lp-hold').addEventListener('click', () => { setHeld(!held); if (!held) status(lastSpread === null ? t('Waiting for the compass…') : ''); });
+  view.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => manual(deg + Number(b.dataset.step))));
+  input.addEventListener('input', () => { const v = parseFloat(String(input.value).replace(',', '.')); if (v >= 0 && v <= 360) manual(v, true); });
+  $('#lp-use').addEventListener('click', () => go(`#/home/new/${Math.round(deg * 2) / 2}`));
+
+  // turning the dial by hand: the dial follows the finger around the centre
+  const svg = view.querySelector('.lp-svg');
+  let drag = null;
+  const angleOf = (e) => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+  svg.addEventListener('pointerdown', (e) => { drag = { a: angleOf(e), d: deg }; svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); });
+  svg.addEventListener('pointermove', (e) => { if (!drag) return; manual(drag.d - (angleOf(e) - drag.a)); });
+  const end = () => { drag = null; svg.classList.remove('dragging'); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+
+  viewCleanup = () => { clearTimeout(waitTimer); stop?.(); };
+}
 
 // ---------- Learn ----------
 const PROGRESS_KEY = 'fsa.progress';
@@ -502,11 +601,13 @@ const routes = {
   learn: () => renderLearn(),
   lesson: (id) => renderLesson(id),
   home: (arg) => routeHome(arg),
+  compass: () => renderCompass(),
   quiz: () => renderQuiz(),
 };
 
 function router() {
   closeSheet();
+  const cleanup = viewCleanup; viewCleanup = null; cleanup?.();
   const [, name = 'year', ...rest] = (location.hash || '#/year').split('/');
   const route = routes[name] ? name : 'year';
   const tab = { lesson: 'learn' }[route] || route;

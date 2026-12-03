@@ -26,7 +26,7 @@ for (const locale of ['en-GB', 'de-DE']) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form'];
-  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/home']) {
+  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/home']) {
     await page.goto(`${base}${hash}`);
     await page.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
     await page.waitForTimeout(100);
@@ -54,6 +54,26 @@ for (const locale of ['en-GB', 'de-DE']) {
     if (hash === '#/quiz') {
       await page.locator('#pq [data-o]').first().click();
       if (await page.locator('#pnext').isHidden()) errors.push('quiz: no next button');
+    }
+    if (hash === '#/compass') {
+      // type a facing on the line between two mountains, turn it by +1°, then hand it to a new home
+      await page.fill('#lp-in', '172.5');
+      if (await page.locator('#lp-warn .tip').count() !== 1) errors.push('compass: no warning on a mountain line');
+      await page.click('[data-step="1"]');
+      const read = await page.locator('#lp-facing').textContent();
+      if (!/S2|Wu/.test(read) || !/173[.,]5/.test(await page.locator('#lp-deg').textContent())) errors.push(`compass: wrong reading ${read}`);
+      if (await page.locator('.lp-m.on').count() !== 1) errors.push('compass: mountain not highlighted');
+      // dragging the dial a quarter turn
+      const box = await page.locator('.lp-svg').boundingBox();
+      const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+      await page.mouse.move(cx, cy - box.height * 0.4); await page.mouse.down();
+      await page.mouse.move(cx + box.width * 0.4, cy, { steps: 8 }); await page.mouse.up();
+      const after = parseFloat((await page.locator('#lp-deg').textContent()).replace(',', '.'));
+      if (Math.abs(after - 83.5) > 1) errors.push(`compass: drag gave ${after}, expected about 83.5`);
+      await page.click('#lp-use');
+      await page.waitForSelector('#hfacing');
+      if (Math.abs(Number(await page.inputValue('#hfacing')) - after) > 0.5) errors.push('compass: facing not handed to the home form');
+      await page.goto(`${base}#/compass`);
     }
     if (hash === '#/home') {
       // add a home: facing 180° (S2), finished 2005 → Period 8, double facing
