@@ -25,7 +25,7 @@ for (const locale of ['en-GB', 'de-DE']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form'];
+  const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form', 'mansions', 'periods', 'stars', 'chart1', 'chart2', 'combos', 'special', 'time', 'remedies', 'reading'];
   for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/sources', '#/home']) {
     await page.goto(`${base}${hash}`);
     await page.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
@@ -40,7 +40,7 @@ for (const locale of ['en-GB', 'de-DE']) {
     if (hash.startsWith('#/lesson/')) {
       const empty = await page.locator('[data-diagram]:empty').count();
       if (empty) errors.push(`${hash}: ${empty} empty picture(s)`);
-      for (const b of await page.locator('[data-diagram] button').all()) await b.click();
+      for (const b of await page.locator('[data-diagram] button').all()) if (await b.isEnabled()) await b.click();
       if (await page.locator('[data-r]').count()) await page.locator('[data-r]').fill('158');
       // answer every question with the right option (marked by the app after a first wrong guess is not needed:
       // read the right index from the lesson data in the page)

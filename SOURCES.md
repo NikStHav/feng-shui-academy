@@ -62,6 +62,15 @@ table of all 432 charts (9 periods × 24 facings, without and with replacement s
 | Lesson 4 – the Lo Shu and the flight path | SHEN, SKIN | – |
 | Lesson 5 – the compass, 24 mountains, measuring | QN, WONG, SKIN | – |
 | Lesson 6 – Form school, the four celestial animals | WONG, SKIN | – |
+| Lesson 7 – Eight Mansions, Kua number, East/West groups (`mansions.js`, checked against the standard table) | WONG, SKIN | – |
+| Lesson 8 – the three cycles and nine periods | SHEN, SKIN | – |
+| Lesson 9 – the nine stars, timely and untimely (`content/stars9.js`) | ZBJ, SHEN, SKIN | – |
+| Lessons 10–11 – building the chart, replacement stars | SHEN, SKIN; WB table | – |
+| Lesson 12 – combinations, the named pairs (四一同宮, 鬥牛煞, 交劍煞 …) | ZBJ, SKIN | – |
+| Lesson 13 – formations | SHEN, SKIN | – |
+| Lesson 14 – annual and monthly stars, Tai Sui, Year Breaker, Three Killings | ZBJ, SKIN, WONG | – |
+| Lesson 15 – remedies with the elements; modern products named as modern | WONG, SKIN | – |
+| Lesson 16 – the order of a reading, date selection (link to BaZi Academy) | WONG, SKIN | – |
 
 ## Points where schools differ
 

@@ -1,6 +1,7 @@
 // Interactive pictures for the lessons. A lesson body contains <div data-diagram="name"></div>; renderDiagrams()
 // fills each one and binds its buttons. The app passes in what it shares (t, direction names, grid layout, settings).
 import { fly, FLIGHT_PATH, LO_SHU_PALACE, MOUNTAINS, mountainAt } from './stars.js';
+import { COURSE_DIAGRAMS } from './diagrams-course.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -24,10 +25,10 @@ const PALACE_NUM = Object.fromEntries(Object.entries(LO_SHU_PALACE).map(([n, p])
 const PALACE_EDGES = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
 const EL_COLOUR = { Wood: '#4f8a4a', Fire: '#c0392b', Earth: '#b98a2e', Metal: '#8a8f98', Water: '#2f5f8f' };
 
-/** ctx: { t, dirName, dirShort, layout: () => [9 palaces], openSheet } */
+/** ctx: { t, lang, dirName, dirShort, fmtDeg, layout: () => [9 palaces], layoutFor(top) } */
 export function renderDiagrams(root, ctx) {
   root.querySelectorAll('[data-diagram]').forEach((el) => {
-    const fn = DIAGRAMS[el.dataset.diagram];
+    const fn = DIAGRAMS[el.dataset.diagram] || COURSE_DIAGRAMS[el.dataset.diagram];
     el.classList.add('diagram');
     if (fn) fn(el, ctx);
   });

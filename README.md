@@ -16,8 +16,11 @@ Plain JavaScript ES modules, no build step, the same stack as the other two Acad
 www/js/stars.js    Flying Stars engine: 24 mountains, periods, natal charts (mountain and water stars, replacement
                    stars, void lines), formations, annual and monthly stars, Tai Sui, Year Breaker, Three Killings
 www/js/astro.js    solar longitude and Li Chun (from I Ching Academy / BaZi Academy)
-www/js/app.js      screens and router: Learn (lessons 1–6), My home, Compass, This year and a practice quiz
-www/js/diagrams.js interactive pictures for the lessons (elements, Bagua, Lo Shu and the flight path, 24 mountains …)
+www/js/app.js      screens and router: Learn (16 lessons; 7–16 are the full course, locked in the web version), My home,
+                   Compass, This year and a practice quiz
+www/js/diagrams.js interactive pictures for the lessons (elements, Bagua, Lo Shu and the flight path, 24 mountains …);
+                   diagrams-course.js those of lessons 7–16 (Kua, periods, stars, the chart builder …)
+www/js/mansions.js Eight Mansions: Kua number and the eight directions
 www/js/luopan.js   the luopan dial of the Compass tab (degrees, 24 mountains, trigrams, heaven pool)
 www/js/compass.js  phone compass for the facing direction (device orientation events, averaged, no plugin)
 www/js/content/    texts for the screens, in English and German (sources.js: the "About the sources" page)

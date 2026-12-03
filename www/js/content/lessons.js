@@ -2,9 +2,11 @@
 // body (HTML; <div data-diagram="…"></div> is replaced by an interactive picture from diagrams.js) and a short quiz:
 // { q, opts, a (index of the right option), ex (explanation) }.
 // Written for the app in plain language, following the wording check list; sources go into SOURCES.md.
-// Lessons 7–16 are listed in COMING (PLAN.md §4) until they are written.
+// Lessons 7–16 are in lessons-full.js.
 
-export const LESSONS = [
+import { FULL_LESSONS } from './lessons-full.js';
+
+const FOUNDATIONS = [
   { id: 'what', n: 1, zh: '風水',
     en: { title: 'What feng shui is – and isn\'t', summary: 'Qi, the two schools, sitting and facing',
       body: `<p><b>Feng shui</b> (風水, <i>fēng shuǐ</i>) means “wind and water”. The name comes from one of the oldest texts on the subject, the <i>Book of Burial</i> (葬書) attributed to Guo Pu (4th century): <i>“Qi rides the wind and scatters; it is held where it meets water.”</i></p>
@@ -225,15 +227,5 @@ export const LESSONS = [
 ];
 
 /** Lessons 7–16, shown in the list until they are written. */
-export const COMING = [
-  { n: 7, zh: '八宅', en: 'Eight Mansions: the house Kua and your personal Kua', de: 'Acht Häuser: das Kua des Hauses und Ihr persönliches Kua' },
-  { n: 8, zh: '三元', en: 'Time: the three cycles and the nine periods', de: 'Zeit: die drei Zyklen und die neun Perioden' },
-  { n: 9, zh: '九星', en: 'The nine stars, timely and untimely', de: 'Die neun Sterne, zeitgemäß und unzeitgemäß' },
-  { n: 10, zh: '運盤', en: 'Building the chart, step 1: the period star', de: 'Die Karte aufbauen, Schritt 1: der Periodenstern' },
-  { n: 11, zh: '山向', en: 'Step 2: mountain and water stars', de: 'Schritt 2: Berg- und Wassersterne' },
-  { n: 12, zh: '組合', en: 'Reading the combinations', de: 'Die Kombinationen lesen' },
-  { n: 13, zh: '格局', en: 'Special charts', de: 'Besondere Karten' },
-  { n: 14, zh: '流年', en: 'Time stars: years, months and the afflictions', de: 'Zeitsterne: Jahre, Monate und die Belastungen' },
-  { n: 15, zh: '化解', en: 'Remedies with the five elements', de: 'Ausgleich mit den fünf Elementen' },
-  { n: 16, zh: '合參', en: 'Putting it together: reading a home', de: 'Alles zusammen: eine Wohnung deuten' },
-];
+/** All 16 lessons: 1–6 free, 7–16 (premium: true) the full course. */
+export const LESSONS = [...FOUNDATIONS, ...FULL_LESSONS];
