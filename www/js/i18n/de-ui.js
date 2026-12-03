@@ -47,18 +47,9 @@ export default {
   'Directions are measured with a magnetic compass from the centre of your home. This is traditional knowledge for learning and reflection, not a guarantee and not a replacement for professional advice.':
     'Die Richtungen werden mit einem Magnetkompass von der Mitte der Wohnung aus gemessen. Dies ist traditionelles Wissen zum Lernen und Nachdenken, keine Garantie und kein Ersatz für fachlichen Rat.',
 
-  // placeholders
-  "See this year's stars": 'Die Sterne dieses Jahres ansehen',
-  'The course is being written: 16 lessons from the basics to reading your own home. The first six lessons will be here in January.':
-    'Der Kurs entsteht gerade: 16 Lektionen von den Grundlagen bis zur Deutung Ihrer eigenen Wohnung. Die ersten sechs Lektionen gibt es ab Januar.',
-  "Here you will measure your home's facing direction and see its Flying Star chart. Coming soon.":
-    'Hier messen Sie die Ausrichtung Ihrer Wohnung und sehen ihr Fliegende-Sterne-Karte. Bald verfügbar.',
-  'Quizzes on the stars, the directions and the periods are coming with the lessons.':
-    'Quizfragen zu den Sternen, den Richtungen und den Perioden kommen mit den Lektionen.',
-
   // my home
   'Facing': 'Front',
-  'Sitting': 'Rücken',
+  'Sitting': 'Sitz',
   '{d}: mountain {m}, water {w}, period {b}': '{d}: Berg {m}, Wasser {w}, Periode {b}',
   'Annual star': 'Jahresstern',
   'Facing at the top': 'Front oben',
@@ -95,7 +86,7 @@ export default {
     'Hier unterscheiden sich die Schulen. Mit der ersten Einstellung verwendet die App Ersatzsterne, wenn die Ausrichtung mehr als 4,5° von der Mitte ihres Berges entfernt liegt.',
   'Show the chart': 'Karte anzeigen',
   'Delete this home': 'Diese Wohnung löschen',
-  'Facing {f} ({d}), sitting {s}': 'Front {f} ({d}), Rücken {s}',
+  'Facing {f} ({d}), sitting {s}': 'Front {f} ({d}), Sitz {s}',
   'Period {p} ({a}–{b})': 'Periode {p} ({a}–{b})',
   'Delete this home?': 'Diese Wohnung löschen?',
   'Please enter the facing direction in degrees (0–360).': 'Bitte geben Sie die Ausrichtung in Grad an (0–360).',
@@ -113,13 +104,13 @@ export default {
   'Unsteady reading – move away from metal and hold still': 'Unruhiger Wert – weg vom Metall und still halten',
   'The compass was not allowed. Enter the degrees by hand instead.': 'Der Kompass wurde nicht erlaubt. Geben Sie die Grad stattdessen von Hand ein.',
   'the facing palace': 'der Frontpalast',
-  'the sitting palace': 'der Rückenpalast',
+  'the sitting palace': 'der Sitzpalast',
   'Mountain star': 'Bergstern',
   'Water star': 'Wasserstern',
   'Period star': 'Periodenstern',
   'The mountain star is read for people: health and relationships. The water star is read for activity and money. What each pair means is explained in the lessons.':
     'Der Bergstern wird für die Menschen gelesen: Gesundheit und Beziehungen. Der Wasserstern für Aktivität und Geld. Was jedes Paar bedeutet, erklären die Lektionen.',
-  'Facing {f} ({d}) · sitting {s}': 'Front {f} ({d}) · Rücken {s}',
+  'Facing {f} ({d}) · sitting {s}': 'Front {f} ({d}) · Sitz {s}',
   'Built {y} · Period {p} ({a}–{b})': 'Gebaut {y} · Periode {p} ({a}–{b})',
   'replacement stars': 'Ersatzsterne',
   'The chart of your home': 'Die Karte Ihrer Wohnung',
@@ -131,6 +122,58 @@ export default {
   'What stands out': 'Was auffällt',
   'The full reading, palace by palace, comes with the lessons.': 'Die vollständige Deutung, Palast für Palast, kommt mit den Lektionen.',
   'Edit': 'Bearbeiten',
+
+  // learn, lessons, quiz
+  'Flying Stars, step by step': 'Fliegende Sterne, Schritt für Schritt',
+  '{d} of {n} lessons done': '{d} von {n} Lektionen abgeschlossen',
+  'Foundations': 'Grundlagen',
+  'Lessons 1–6': 'Lektionen 1–6',
+  'Lesson {n}': 'Lektion {n}',
+  'Coming in spring': 'Kommt im Frühjahr',
+  'Lessons 7–16': 'Lektionen 7–16',
+  'Check what you learned': 'Prüfen Sie, was Sie gelernt haben',
+  'Lesson done.': 'Lektion abgeschlossen.',
+  'Next lesson': 'Nächste Lektion',
+  'Try it on your home': 'An der eigenen Wohnung ausprobieren',
+  '{r} of {n} right – lesson done.': '{r} von {n} richtig – Lektion abgeschlossen.',
+  '{r} of {n} right. Read the lesson once more and try again later.': '{r} von {n} richtig. Lesen Sie die Lektion noch einmal und versuchen Sie es später erneut.',
+  'Practice: questions from lessons 1–6': 'Übung: Fragen aus den Lektionen 1–6',
+  'Next question': 'Nächste Frage',
+  'More quizzes on the stars and the charts come with lessons 7–16.': 'Weitere Fragen zu den Sternen und Karten kommen mit den Lektionen 7–16.',
+
+  // lesson pictures
+  'A house with its facing and sitting sides': 'Ein Haus mit Front und Sitz',
+  'street': 'Straße',
+  'home': 'Wohnung',
+  'The facing is the front, where qi comes in; the sitting is the back, which gives support.': 'Die Front ist die Vorderseite, an der das Qi hereinkommt; der Sitz ist die Rückseite, die Halt gibt.',
+  'The five elements': 'Die fünf Elemente',
+  'Producing': 'Hervorbringen',
+  'Controlling': 'Kontrollieren',
+  'Weakening': 'Schwächen',
+  'Centre': 'Mitte',
+  'Tap a trigram.': 'Tippen Sie auf ein Trigramm.',
+  'Element': 'Element',
+  'Every row, column and diagonal adds up to 15.': 'Jede Zeile, Spalte und Diagonale ergibt 15.',
+  'Forward': 'Vorwärts',
+  'Backward': 'Rückwärts',
+  'Next step': 'Nächster Schritt',
+  'Show all': 'Alle zeigen',
+  'Direction in degrees': 'Richtung in Grad',
+  'On the line between two palaces (大空亡)': 'Auf der Linie zwischen zwei Palästen (大空亡)',
+  'On the line between two mountains (小空亡)': 'Auf der Linie zwischen zwei Bergen (小空亡)',
+  'The 24 mountains': 'Die 24 Berge',
+  'The four celestial animals around a home': 'Die vier Himmelstiere um eine Wohnung',
+  'Red Phoenix · front, open': 'Roter Phönix · vorne, offen',
+  'Black Tortoise · behind, support': 'Schwarze Schildkröte · hinten, Halt',
+  'Green Dragon': 'Grüner Drache',
+  'left, higher': 'links, höher',
+  'White Tiger': 'Weißer Tiger',
+  'right, lower': 'rechts, niedriger',
+  'Seen from the front door, looking out (up in the picture).': 'Von der Haustür aus gesehen, mit Blick nach draußen (im Bild nach oben).',
+  // trigrams (natures, family)
+  'Mountain': 'Berg', 'Thunder': 'Donner', 'Wind': 'Wind', 'Heaven': 'Himmel', 'Lake': 'See',
+  'father': 'Vater', 'mother': 'Mutter', 'eldest son': 'ältester Sohn', 'middle son': 'mittlerer Sohn', 'youngest son': 'jüngster Sohn',
+  'eldest daughter': 'älteste Tochter', 'middle daughter': 'mittlere Tochter', 'youngest daughter': 'jüngste Tochter',
 
   // elements, animals, star colours (used with t() on data)
   'Wood': 'Holz', 'Fire': 'Feuer', 'Earth': 'Erde', 'Metal': 'Metall', 'Water': 'Wasser',

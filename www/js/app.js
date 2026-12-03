@@ -6,6 +6,8 @@ import { startCompass, compassAvailable } from './compass.js';
 import { yearPillar } from './ganzhi.js';
 import { ANNUAL_STARS, AFFLICTIONS } from './content/year.js';
 import { FORMATIONS, WARNINGS } from './content/home.js';
+import { LESSONS, COMING } from './content/lessons.js';
+import { renderDiagrams } from './diagrams.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -398,11 +400,95 @@ function routeHome(arg) {
   return renderHomeIntro();
 }
 
-// ---------- placeholders for the tabs still to come ----------
-function coming(title, text) {
-  setTitle(title);
-  view.innerHTML = `<div class="card"><h2 style="margin-top:0">${esc(title)}</h2><p>${esc(text)}</p>
-    <a class="btn" href="#/year">${t('See this year\'s stars')}</a></div>`;
+
+// ---------- Learn ----------
+const PROGRESS_KEY = 'fsa.progress';
+const progress = (() => { try { return { done: {}, ...JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') }; } catch { return { done: {} }; } })();
+const saveProgress = () => { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* ignore */ } };
+const TOTAL_LESSONS = LESSONS.length + COMING.length;
+
+function renderLearn() {
+  setTitle(t('Learn'));
+  const done = LESSONS.filter((l) => progress.done[l.id]).length;
+  const next = LESSONS.find((l) => !progress.done[l.id]);
+  view.innerHTML = `
+    <div class="card hero"><div class="zh-year">風水</div>
+      <div style="font-size:20px;font-weight:600">${t('Flying Stars, step by step')}</div>
+      <p class="small">${t('{d} of {n} lessons done', { d: done, n: TOTAL_LESSONS })}</p>
+      <div class="progress"><i style="width:${Math.round(done / TOTAL_LESSONS * 100)}%"></i></div></div>
+    <div class="lvl-head"><h3>${t('Foundations')}</h3><span class="small muted">${t('Lessons 1–6')}</span></div>
+    <div class="list">${LESSONS.map((l) => { const x = pick(l); return `
+      <a class="card lesson-item${progress.done[l.id] ? ' done' : ''}${next === l ? ' here' : ''}" href="#/lesson/${l.id}">
+        <span class="badge">${l.zh}</span><span><span class="lvl">${t('Lesson {n}', { n: l.n })}${progress.done[l.id] ? ' · ✓' : ''}</span><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.summary)}</span></span></a>`; }).join('')}</div>
+    <div class="lvl-head"><h3>${t('Coming in spring')}</h3><span class="small muted">${t('Lessons 7–16')}</span></div>
+    <div class="list">${COMING.map((c) => `<div class="card lesson-item locked"><span class="badge">${c.zh}</span><span><span class="lvl">${t('Lesson {n}', { n: c.n })}</span><span class="t" style="display:block">${esc(pick(c))}</span></span></div>`).join('')}</div>`;
+}
+
+const diagramCtx = () => ({ t, dirName, dirShort, fmtDeg, layout: () => layoutFor(settings.southUp ? 'S' : 'N') });
+
+function renderLesson(id) {
+  const i = LESSONS.findIndex((l) => l.id === id);
+  if (i < 0) { go('#/learn', true); return; }
+  const l = LESSONS[i], x = pick(l), next = LESSONS[i + 1];
+  setTitle(t('Lesson {n}', { n: l.n }), true);
+  view.innerHTML = `
+    <div class="lesson-body">
+      <div class="lvl">${t('Lesson {n}', { n: l.n })} · <span class="zh">${l.zh}</span></div>
+      <h2>${esc(x.title)}</h2>
+      ${x.body}
+    </div>
+    <div class="card" id="lquiz"><h3 style="margin-top:0">${t('Check what you learned')}</h3>
+      ${x.quiz.map((q, qi) => `<div class="lq" data-q="${qi}"><p class="t">${qi + 1}. ${esc(q.q)}</p>
+        <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-o="${oi}">${esc(o)}</button>`).join('')}</div>
+        <p class="q-explain small" hidden></p></div>`).join('')}
+      <p class="done-note" id="ldone" ${progress.done[l.id] ? '' : 'hidden'}>${t('Lesson done.')}</p>
+    </div>
+    <div class="row">${next ? `<a class="btn" href="#/lesson/${next.id}">${t('Next lesson')} ›</a>` : `<a class="btn" href="#/home">${t('Try it on your home')} ›</a>`}</div>`;
+  renderDiagrams(view, diagramCtx());
+  const answers = {};
+  $('#lquiz').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-o]'); if (!b) return;
+    const box = b.closest('[data-q]'), qi = Number(box.dataset.q);
+    if (qi in answers) return;
+    const q = x.quiz[qi], oi = Number(b.dataset.o);
+    answers[qi] = oi === q.a;
+    box.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (Number(o.dataset.o) === q.a) o.classList.add('right'); });
+    if (oi !== q.a) b.classList.add('wrong');
+    const ex = box.querySelector('.q-explain'); ex.textContent = (oi === q.a ? '✓ ' : '✗ ') + q.ex; ex.hidden = false;
+    if (Object.keys(answers).length === x.quiz.length) {
+      const right = Object.values(answers).filter(Boolean).length;
+      const passed = right >= x.quiz.length - 1;
+      if (passed) { progress.done[l.id] = true; saveProgress(); }
+      const d = $('#ldone');
+      d.textContent = passed ? t('{r} of {n} right – lesson done.', { r: right, n: x.quiz.length }) : t('{r} of {n} right. Read the lesson once more and try again later.', { r: right, n: x.quiz.length });
+      d.hidden = false;
+    }
+  });
+}
+
+// ---------- Quiz: practice with the questions of the lessons ----------
+let quizScore = { right: 0, total: 0 };
+function renderQuiz() {
+  setTitle(t('Quiz'));
+  const all = LESSONS.flatMap((l) => pick(l).quiz.map((q) => ({ ...q, lesson: l })));
+  const q = all[Math.floor(Math.random() * all.length)];
+  view.innerHTML = `
+    <div class="q-head"><span>${t('Practice: questions from lessons 1–6')}</span><span>${quizScore.right} / ${quizScore.total}</span></div>
+    <div class="card" id="pq" style="margin-top:10px"><p class="lvl">${t('Lesson {n}', { n: q.lesson.n })}</p><p class="t">${esc(q.q)}</p>
+      <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-o="${oi}">${esc(o)}</button>`).join('')}</div>
+      <p class="q-explain small" hidden></p></div>
+    <button class="btn block" type="button" id="pnext" hidden>${t('Next question')}</button>
+    <p class="small muted center">${t('More quizzes on the stars and the charts come with lessons 7–16.')}</p>`;
+  $('#pq').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-o]'); if (!b || b.disabled) return;
+    const oi = Number(b.dataset.o);
+    view.querySelectorAll('[data-o]').forEach((o) => { o.disabled = true; if (Number(o.dataset.o) === q.a) o.classList.add('right'); });
+    if (oi !== q.a) b.classList.add('wrong');
+    quizScore = { right: quizScore.right + (oi === q.a ? 1 : 0), total: quizScore.total + 1 };
+    const ex = view.querySelector('.q-explain'); ex.textContent = (oi === q.a ? '✓ ' : '✗ ') + q.ex; ex.hidden = false;
+    $('#pnext').hidden = false;
+  });
+  $('#pnext').addEventListener('click', renderQuiz);
 }
 
 // ---------- router ----------
@@ -412,16 +498,18 @@ function go(hash, replace = false) { if (replace) location.replace(hash); else l
 
 const routes = {
   year: (arg) => renderYear(arg),
-  learn: () => coming(t('Learn'), t('The course is being written: 16 lessons from the basics to reading your own home. The first six lessons will be here in January.')),
+  learn: () => renderLearn(),
+  lesson: (id) => renderLesson(id),
   home: (arg) => routeHome(arg),
-  quiz: () => coming(t('Quiz'), t('Quizzes on the stars, the directions and the periods are coming with the lessons.')),
+  quiz: () => renderQuiz(),
 };
 
 function router() {
   closeSheet();
   const [, name = 'year', ...rest] = (location.hash || '#/year').split('/');
   const route = routes[name] ? name : 'year';
-  document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === route));
+  const tab = { lesson: 'learn' }[route] || route;
+  document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   routes[route](rest.length ? decodeURIComponent(rest.join('/')) : undefined);
   view.scrollTop = 0;
 }

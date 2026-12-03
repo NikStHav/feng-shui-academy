@@ -16,7 +16,8 @@ Plain JavaScript ES modules, no build step, the same stack as the other two Acad
 www/js/stars.js    Flying Stars engine: 24 mountains, periods, natal charts (mountain and water stars, replacement
                    stars, void lines), formations, annual and monthly stars, Tai Sui, Year Breaker, Three Killings
 www/js/astro.js    solar longitude and Li Chun (from I Ching Academy / BaZi Academy)
-www/js/app.js      screens and router ("This year" and "My home" are done; Learn and Quiz say what is coming)
+www/js/app.js      screens and router: This year, My home, Learn (lessons 1–6) and a practice quiz
+www/js/diagrams.js interactive pictures for the lessons (elements, Bagua, Lo Shu and the flight path, 24 mountains …)
 www/js/compass.js  phone compass for the facing direction (device orientation events, averaged, no plugin)
 www/js/content/    texts for the screens, in English and German
 www/js/i18n.js     German and English, following the phone (switch with the button in the header)

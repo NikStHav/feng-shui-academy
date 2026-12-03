@@ -25,7 +25,8 @@ for (const locale of ['en-GB', 'de-DE']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', '#/home', '#/quiz']) {
+  const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form'];
+  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/home']) {
     await page.goto(`${base}${hash}`);
     await page.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
     await page.waitForTimeout(100);
@@ -35,6 +36,24 @@ for (const locale of ['en-GB', 'de-DE']) {
       await page.locator('#ygrid .cell').nth(4).click();
       if (await page.locator('#sheet-backdrop').isHidden()) errors.push(`${hash}: sheet did not open`);
       await page.locator('#sheet-close').click();
+    }
+    if (hash.startsWith('#/lesson/')) {
+      const empty = await page.locator('[data-diagram]:empty').count();
+      if (empty) errors.push(`${hash}: ${empty} empty picture(s)`);
+      for (const b of await page.locator('[data-diagram] button').all()) await b.click();
+      if (await page.locator('[data-r]').count()) await page.locator('[data-r]').fill('158');
+      // answer every question with the right option (marked by the app after a first wrong guess is not needed:
+      // read the right index from the lesson data in the page)
+      const qs = await page.locator('.lq').count();
+      for (let i = 0; i < qs; i++) {
+        const ok = await page.evaluate(async ({ id, i, lang }) => { const m = await import('./js/content/lessons.js'); const l = m.LESSONS.find((x) => x.id === id); return (l[lang] || l.en).quiz[i].a; }, { id: hash.split('/')[2], i, lang: locale.slice(0, 2) });
+        await page.locator(`.lq[data-q="${i}"] [data-o="${ok}"]`).click();
+      }
+      if (await page.locator('#ldone').isHidden()) errors.push(`${hash}: lesson not marked done`);
+    }
+    if (hash === '#/quiz') {
+      await page.locator('#pq [data-o]').first().click();
+      if (await page.locator('#pnext').isHidden()) errors.push('quiz: no next button');
     }
     if (hash === '#/home') {
       // add a home: facing 180° (S2), finished 2005 → Period 8, double facing

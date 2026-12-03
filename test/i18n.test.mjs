@@ -6,8 +6,10 @@ import DE from '../www/js/i18n/de-ui.js';
 import { ANNUAL_STARS, AFFLICTIONS } from '../www/js/content/year.js';
 import { STARS } from '../www/js/stars.js';
 import { STEMS, BRANCHES } from '../www/js/ganzhi.js';
+import { TRIGRAMS } from '../www/js/diagrams.js';
+import { LESSONS, COMING } from '../www/js/content/lessons.js';
 
-const src = readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8');
+const src = ['app.js', 'diagrams.js'].map((f) => readFileSync(new URL(`../www/js/${f}`, import.meta.url), 'utf8')).join('\n');
 const html = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
 
 test('all t() strings in app.js have German', () => {
@@ -19,7 +21,7 @@ test('all t() strings in app.js have German', () => {
 });
 
 test('data words used with t() have German', () => {
-  const words = [...new Set([...STEMS.map((s) => s.element[0].toUpperCase() + s.element.slice(1)), ...BRANCHES.map((b) => b.animal), ...STARS.slice(1).map((s) => s.colour)])];
+  const words = [...new Set([...Object.values(TRIGRAMS).flatMap((g) => [g.nature, g.element, g.family]), ...STEMS.map((s) => s.element[0].toUpperCase() + s.element.slice(1)), ...BRANCHES.map((b) => b.animal), ...STARS.slice(1).map((s) => s.colour)])];
   assert.deepEqual(words.filter((w) => !(w in DE)), []);
 });
 
@@ -31,4 +33,20 @@ test('placeholders match between English and German', () => {
 test('year texts exist in English and German', () => {
   for (let n = 1; n <= 9; n++) for (const l of ['en', 'de']) assert.ok(ANNUAL_STARS[n][l].title && ANNUAL_STARS[n][l].text, `${n} ${l}`);
   for (const a of Object.values(AFFLICTIONS)) for (const l of ['en', 'de']) assert.ok(a[l].title && a[l].text);
+});
+
+test('lessons: both languages, same structure, valid quizzes', () => {
+  for (const l of LESSONS) {
+    for (const lg of ['en', 'de']) {
+      const x = l[lg];
+      assert.ok(x.title && x.summary && x.body, `${l.id} ${lg}`);
+      for (const q of x.quiz) { assert.ok(q.a >= 0 && q.a < q.opts.length, `${l.id} ${lg}: ${q.q}`); assert.ok(q.ex); }
+    }
+    const diagrams = (b) => [...b.matchAll(/data-diagram="([^"]+)"/g)].map((m) => m[1]).join();
+    assert.equal(diagrams(l.de.body), diagrams(l.en.body), `${l.id}: same pictures`);
+    assert.equal(l.de.quiz.length, l.en.quiz.length);
+    l.en.quiz.forEach((q, i) => assert.equal(l.de.quiz[i].a, q.a, `${l.id} question ${i + 1}: same right answer`));
+  }
+  assert.equal(LESSONS.length + COMING.length, 16);
+  for (const c of COMING) assert.ok(c.en && c.de);
 });
