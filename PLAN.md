@@ -16,10 +16,10 @@ feng shui tool) are calculators for practitioners, I found none on Android, and 
 
 | | |
 |---|---|
-| Name | **Feng Shui Academy** (no app has this exact name; "FBA Academy Fengshui" is the closest). Store name e.g. *Feng Shui Academy: Flying Stars* |
+| Name | **Feng Shui Academy** – decided (no app has this exact name; "FBA Academy Fengshui" is the closest). Store name e.g. *Feng Shui Academy: Flying Stars* |
 | Subtitle | *Learn feng shui for your home* (≤ 30) |
-| Domain | `fengshuiacademy.app`, plus `fengshuiacademy.de` forwarding to it, like baziacademy.de – check both are free |
-| Bundle ID | `app.fengshuiacademy` (cannot be changed after the first upload) |
+| Domain | **`fengshuiacademy.app`** – decided, registered at netcup (netcup name servers; DNS records for GitHub Pages added in phase 2). No `.de` forwarder: `fengshuiacademy.de` and `fengshuiakademie.de` are taken, and the app is found in the stores anyway. The domain carries the privacy policy, support page and Impressum the stores require, and the web version |
+| Bundle ID | **`app.fengshuiacademy`** – fixed, from the domain (cannot be changed after the first upload) |
 | Publisher | NSH Holding GmbH, as the other two |
 | Languages at launch | **German and English** (BaZi has DE/EN/ES, I Ching only EN). Spanish later with BaZi's process |
 | Hook | **Period 9** (4 Feb 2024 – 4 Feb 2044): "Is your home good for Period 9?" Every home built before 2024 is a Period 8 (or older) house |
@@ -216,7 +216,7 @@ nine weeks away, too short for the full app in both stores with review. So two r
 
 | Phase | Content | Target |
 |---|---|---|
-| 0. Decisions | name and domain, school choices, bundle ID; `SOURCES.md` started | this week |
+| 0. Decisions | ~~name, domain, bundle ID~~ done; school choices; `SOURCES.md` started | this week |
 | 1. Engine | `stars.js` + tests against the published reference table (72 charts, replacement charts, annual, monthly), `compass.js` tested on one Android phone and one iPhone | mid-December |
 | 2. Web launch | site + web app: This year, My home (free part), lessons 1–6, year pages 2027, the 48 facing pages; EN + DE; "About the sources" page | **before 10 January 2027** – gives search engines time before the peak |
 | 3. Full app | lessons 7–16, reading, Eight Mansions, monthly stars, floor plan, Premium; source list complete for every lesson; wording check list passed | February–March |
@@ -239,7 +239,7 @@ If the web launch before Li Chun is too much, drop phase 2 to "year pages + This
 
 ## 12. Decisions for you
 
-1. Name and domain: *Feng Shui Academy* and `fengshuiacademy.app` / `.de`, if they are free?
+1. ~~Name and domain~~ Decided: *Feng Shui Academy*, `fengshuiacademy.app`, app ID `app.fengshuiacademy`, no `.de`.
 2. The school choices in §2, or another lineage you prefer?
 3. ~~Who proofreads?~~ Decided: no external proofreader; the four checks in §9 instead, optional paid check later.
 4. Go for the web launch before Li Chun 2027, or one full release in spring?
