@@ -15,11 +15,11 @@ const htmlFiles = [];
 test('pages: landing, 2 years, index and 24 facings, in both languages', () => {
   for (const p of ['index.html', 'de/index.html', 'flying-stars/index.html', 'de/fliegende-sterne/index.html',
     'flying-stars/south-2/index.html', 'de/fliegende-sterne/sueden-2/index.html', 'flying-stars/northwest-3/index.html',
-    'de/fliegende-sterne/nordwesten-3/index.html', '404.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'impressum.html', 'app/index.html', 'app/sw.js'])
+    'de/fliegende-sterne/nordwesten-3/index.html', 'sources/index.html', 'de/quellen/index.html', '404.html', 'sitemap.xml', 'robots.txt', 'CNAME', 'impressum.html', 'app/index.html', 'app/sw.js'])
     assert.ok(fs.existsSync(path.join(out, p)), p);
   assert.equal(fs.readdirSync(path.join(out, 'flying-stars')).filter((x) => x !== 'index.html').length, 24);
   assert.equal(fs.readdirSync(path.join(out, 'de/fliegende-sterne')).filter((x) => x !== 'index.html').length, 24);
-  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 2 * (1 + 2 + 1 + 24));
+  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 2 * (1 + 2 + 1 + 24 + 1));
 });
 
 test('the web app is built with WEB_BUILD = true and an offline cache', () => {

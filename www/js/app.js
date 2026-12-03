@@ -7,6 +7,7 @@ import { yearPillar } from './ganzhi.js';
 import { ANNUAL_STARS, AFFLICTIONS } from './content/year.js';
 import { FORMATIONS, WARNINGS } from './content/home.js';
 import { LESSONS, COMING } from './content/lessons.js';
+import { SCHOOL, SOURCES, CHOICES, citeOf } from './content/sources.js';
 import { renderDiagrams } from './diagrams.js';
 import { WEB_BUILD } from './build-flags.js';
 import { dialSvg, crossSvg, unwrap } from './luopan.js';
@@ -521,7 +522,21 @@ function renderLearn() {
       <a class="card lesson-item${progress.done[l.id] ? ' done' : ''}${next === l ? ' here' : ''}" href="#/lesson/${l.id}">
         <span class="badge">${l.zh}</span><span><span class="lvl">${t('Lesson {n}', { n: l.n })}${progress.done[l.id] ? ' · ✓' : ''}</span><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.summary)}</span></span></a>`; }).join('')}</div>
     <div class="lvl-head"><h3>${t('Coming in spring')}</h3><span class="small muted">${t('Lessons 7–16')}</span></div>
-    <div class="list">${COMING.map((c) => `<div class="card lesson-item locked"><span class="badge">${c.zh}</span><span><span class="lvl">${t('Lesson {n}', { n: c.n })}</span><span class="t" style="display:block">${esc(pick(c))}</span></span></div>`).join('')}</div>`;
+    <div class="list">${COMING.map((c) => `<div class="card lesson-item locked"><span class="badge">${c.zh}</span><span><span class="lvl">${t('Lesson {n}', { n: c.n })}</span><span class="t" style="display:block">${esc(pick(c))}</span></span></div>`).join('')}</div>
+    <a class="card lesson-item" href="#/sources" style="margin-top:16px"><span class="badge">源</span><span><span class="t" style="display:block">${esc(pick(SCHOOL).title)}</span><span class="s">${t('Which school the app follows, its sources, and where lineages differ')}</span></span></a>`;
+}
+
+function renderSources() {
+  const x = pick(SCHOOL);
+  setTitle(x.title, true);
+  view.innerHTML = `
+    <div class="card lesson-body"><p>${esc(x.lead)}</p><p>${esc(x.method)}</p></div>
+    <h3>${esc(x.sourcesH)}</h3>
+    <div class="list">${SOURCES.map((s) => `<div class="card"><b>${esc(citeOf(s, lang))}</b><p class="small" style="margin-bottom:0">${esc(pick(s))}</p></div>`).join('')}</div>
+    <h3>${esc(x.choicesH)}</h3>
+    <div class="list">${CHOICES.map((c) => { const y = pick(c); return `<div class="card"><h4 style="margin-top:0">${esc(y.point)}</h4>
+      <p><b>${esc(x.choiceUse)}:</b> ${esc(y.use)}</p><p class="small muted" style="margin-bottom:0"><b>${esc(x.choiceOther)}:</b> ${esc(y.other)}</p></div>`; }).join('')}</div>
+    <p class="small muted">${esc(x.closing)}</p>`;
 }
 
 const diagramCtx = () => ({ t, dirName, dirShort, fmtDeg, layout: () => layoutFor(settings.southUp ? 'S' : 'N') });
@@ -602,6 +617,7 @@ const routes = {
   lesson: (id) => renderLesson(id),
   home: (arg) => routeHome(arg),
   compass: () => renderCompass(),
+  sources: () => renderSources(),
   quiz: () => renderQuiz(),
 };
 
@@ -610,7 +626,7 @@ function router() {
   const cleanup = viewCleanup; viewCleanup = null; cleanup?.();
   const [, name = 'year', ...rest] = (location.hash || '#/year').split('/');
   const route = routes[name] ? name : 'year';
-  const tab = { lesson: 'learn' }[route] || route;
+  const tab = { lesson: 'learn', sources: 'learn' }[route] || route;
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   routes[route](rest.length ? decodeURIComponent(rest.join('/')) : undefined);
   if (WEB_BUILD) view.insertAdjacentHTML('beforeend', `<p class="web-foot small muted"><a href="../">fengshuiacademy.app</a> · <a href="../impressum.html">${t('Legal notice (Impressum)')}</a> · <a href="../${lang === 'de' ? 'datenschutz' : 'privacy'}.html">${t('Privacy')}</a></p>`);

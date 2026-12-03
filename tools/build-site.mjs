@@ -14,6 +14,7 @@ import { MOUNTAINS, natalChart, annualChart, monthlyChart, liChun, solarYearOf, 
 import { yearPillar } from '../www/js/ganzhi.js';
 import { ANNUAL_STARS, AFFLICTIONS } from '../www/js/content/year.js';
 import { FORMATIONS } from '../www/js/content/home.js';
+import { SCHOOL, SOURCES, CHOICES, citeOf } from '../www/js/content/sources.js';
 import DE from '../www/js/i18n/de-ui.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +42,7 @@ const fmt = (ms, l, opts) => new Intl.DateTimeFormat(l === 'de' ? 'de-DE' : 'en-
 
 const T = {
   en: {
-    brand: 'Feng Shui Academy', other: 'Deutsch', home: '/', facings: '/flying-stars/', year: (y) => `/feng-shui-${y}/`,
+    brand: 'Feng Shui Academy', other: 'Deutsch', home: '/', sources: '/sources/', facings: '/flying-stars/', year: (y) => `/feng-shui-${y}/`,
     appCta: 'Open the free web app', appSoon: 'iPhone and Android apps: spring 2027',
     legal: 'Legal notice (Impressum)', privacy: 'Privacy', privacyUrl: '/privacy.html',
     disclaimer: 'Traditional knowledge for learning and reflection – not a guarantee and not a replacement for professional advice.',
@@ -84,7 +85,7 @@ const T = {
     notFound: 'Page not found', back: 'Back to the start page',
   },
   de: {
-    brand: 'Feng Shui Academy', other: 'English', home: '/de/', facings: '/de/fliegende-sterne/', year: (y) => `/de/feng-shui-${y}/`,
+    brand: 'Feng Shui Academy', other: 'English', home: '/de/', sources: '/de/quellen/', facings: '/de/fliegende-sterne/', year: (y) => `/de/feng-shui-${y}/`,
     appCta: 'Kostenlose Web-App öffnen', appSoon: 'Apps für iPhone und Android: Frühjahr 2027',
     legal: 'Impressum', privacy: 'Datenschutz', privacyUrl: '/datenschutz.html',
     disclaimer: 'Traditionelles Wissen zum Lernen und Nachdenken – keine Garantie und kein Ersatz für fachlichen Rat.',
@@ -156,7 +157,7 @@ ${alt ? `<link rel="alternate" hreflang="${l}" href="${SITE}${p}">\n<link rel="a
 <main>
 ${body}
 </main>
-<footer><p>${esc(t.disclaimer)}</p><p><a href="/app/">${t.appCta}</a> · <a href="${t.facings}">${T[l].allFacings}</a> · <a href="/impressum.html">${t.legal}</a> · <a href="${t.privacyUrl}">${t.privacy}</a></p><p>© 2026 NSH Holding GmbH</p></footer>
+<footer><p>${esc(t.disclaimer)}</p><p><a href="/app/">${t.appCta}</a> · <a href="${t.facings}">${T[l].allFacings}</a> · <a href="${t.sources}">${SCHOOL[l].title}</a> · <a href="/impressum.html">${t.legal}</a> · <a href="${t.privacyUrl}">${t.privacy}</a></p><p>© 2026 NSH Holding GmbH</p></footer>
 </body>
 </html>
 `;
@@ -253,6 +254,15 @@ ${[9, 8, 7].map(section).join('')}
 <p class="pnav"><a href="${t.facings}${slug(prev, l)}/">‹ ${esc(dir(prev.palace, l))} ${prev.sub}</a><a href="${t.facings}${slug(next, l)}/">${esc(dir(next.palace, l))} ${next.sub} ›</a></p>
 </article>` });
 }
+function sourcesPage(l) {
+  const t = T[l], x = SCHOOL[l];
+  page({ l, path: t.sources, alt: T[l === 'en' ? 'de' : 'en'].sources, title: `${x.title} – ${t.brand}`, desc: x.lead.slice(0, 155).replace(/\s+\S*$/, '') + '…', body: `
+<article class="art"><p class="crumbs"><a href="${t.home}">${t.brand}</a></p><h1>${esc(x.title)}</h1>
+<p class="lead">${esc(x.lead)}</p><p>${esc(x.method)}</p>
+<h2>${esc(x.sourcesH)}</h2><ul class="sources">${SOURCES.map((s) => `<li><b>${esc(citeOf(s, l))}</b><br>${esc(s[l])}</li>`).join('')}</ul>
+<h2>${esc(x.choicesH)}</h2>${CHOICES.map((c) => `<h3>${esc(c[l].point)}</h3><p><b>${esc(x.choiceUse)}:</b> ${esc(c[l].use)}</p><p class="small"><b>${esc(x.choiceOther)}:</b> ${esc(c[l].other)}</p>`).join('')}
+<p class="small">${esc(x.closing)}</p></article>` });
+}
 function facingIndex(l) {
   const t = T[l];
   page({ l, path: t.facings, alt: T[l === 'en' ? 'de' : 'en'].facings, title: `${t.facingsH} – ${t.brand}`, desc: t.facingsLead, body: `
@@ -306,6 +316,7 @@ export function build() {
     landing(l);
     for (const y of [cy, cy + 1]) yearPage(y, l);
     facingIndex(l);
+    sourcesPage(l);
     MOUNTAINS.forEach((m, i) => facingPage(m, i, l));
   }
   // 404 in both languages

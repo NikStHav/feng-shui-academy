@@ -200,4 +200,5 @@ export default {
   'Steady reading (±{s})': 'Ruhiger Wert (±{s})',
   'No compass readings on this device. Turn the dial by hand or type the degrees.': 'Dieses Gerät liefert keine Kompasswerte. Drehen Sie die Scheibe von Hand oder tippen Sie die Grad ein.',
   'The compass was not allowed. Turn the dial by hand or type the degrees.': 'Der Kompass wurde nicht erlaubt. Drehen Sie die Scheibe von Hand oder tippen Sie die Grad ein.',
+  'Which school the app follows, its sources, and where lineages differ': 'Welcher Schule die App folgt, ihre Quellen und wo sich die Linien unterscheiden',
 };

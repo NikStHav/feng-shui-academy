@@ -20,7 +20,7 @@ www/js/app.js      screens and router: Learn (lessons 1–6), My home, Compass, 
 www/js/diagrams.js interactive pictures for the lessons (elements, Bagua, Lo Shu and the flight path, 24 mountains …)
 www/js/luopan.js   the luopan dial of the Compass tab (degrees, 24 mountains, trigrams, heaven pool)
 www/js/compass.js  phone compass for the facing direction (device orientation events, averaged, no plugin)
-www/js/content/    texts for the screens, in English and German
+www/js/content/    texts for the screens, in English and German (sources.js: the "About the sources" page)
 www/js/i18n.js     German and English, following the phone (switch with the button in the header)
 docs/              legal pages and the website's stylesheet
 tools/build-site.mjs  builds the website: landing, year and facing pages, /app/ with an offline cache
@@ -37,3 +37,5 @@ node tools/build-site.mjs   # the website, in dist/site (deployed by the Website
 The school and the options the engine offers (replacement stars, void lines, the year starting at Li Chun) are
 described at the top of `www/js/stars.js`. The tests check worked examples and the properties every correct chart
 must have, for all 24 facings in all 9 periods. Still to do: compare every chart with a published reference table.
+
+Sources: `SOURCES.md` lists which source backs which rule and text, and the points where schools differ.

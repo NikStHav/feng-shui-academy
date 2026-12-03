@@ -26,7 +26,7 @@ for (const locale of ['en-GB', 'de-DE']) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form'];
-  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/home']) {
+  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/sources', '#/home']) {
     await page.goto(`${base}${hash}`);
     await page.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
     await page.waitForTimeout(100);

@@ -50,3 +50,11 @@ test('lessons: both languages, same structure, valid quizzes', () => {
   assert.equal(LESSONS.length + COMING.length, 16);
   for (const c of COMING) assert.ok(c.en && c.de);
 });
+
+test('About the sources: the same points in both languages, every text filled in', async () => {
+  const { SCHOOL, SOURCES, CHOICES, citeOf } = await import('../www/js/content/sources.js');
+  assert.deepEqual(Object.keys(SCHOOL.en), Object.keys(SCHOOL.de));
+  for (const k of Object.keys(SCHOOL.en)) assert.ok(SCHOOL.en[k] && SCHOOL.de[k], k);
+  for (const s of SOURCES) assert.ok(citeOf(s, 'en') && citeOf(s, 'de') && s.en && s.de, citeOf(s, 'en'));
+  for (const c of CHOICES) for (const l of ['en', 'de']) for (const k of ['point', 'use', 'other']) assert.ok(c[l][k], `${c.id} ${l} ${k}`);
+});
