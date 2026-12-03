@@ -30,7 +30,7 @@ feng shui tool) are calculators for practitioners, I found none on Android, and 
 Pick one and say so in the app and on the website. Proposal: **San Yuan Xuan Kong Flying Stars**, the 24 mountains
 on the magnetic compass, periods counted from Li Chun, the classic forward/backward flight rules, and **replacement
 stars (替卦) shown as an option** for facings within 3° of a mountain boundary (the rule schools disagree on most).
-The practitioner who proofreads the lessons should confirm these choices (see §9).
+Each choice is backed by the sources in `SOURCES.md` and the other views are explained in the lessons (see §9).
 
 ## 3. Features
 
@@ -177,13 +177,35 @@ There is no library to cross-check against (BaZi used lunar-javascript). So:
 
 ## 9. Content and review
 
+There is no external proofreader, so correctness rests on four checks instead. The same approach is used for BaZi
+Academy and I Ching Academy (`CONTENT_REVIEW.md` in each repository).
+
+1. **The engine is checked by tests, not by a person.** Flying Star charts follow fixed rules: the 72 natal charts,
+   the replacement charts and the annual and monthly stars are tested against a published reference table (§6).
+   If the tests pass, the charts are right.
+2. **Two sources for every claim.** `SOURCES.md` lists, per lesson, the sources for each rule and each star meaning,
+   at least two each. Candidates to confirm while writing: Shen Zhulin's *Shen shi Xuan Kong xue* (沈氏玄空學, the
+   basis of most modern Flying Stars teaching) for the charts and combinations, *Bazhai mingjing* (八宅明鏡) for Eight
+   Mansions, and two or three widely used modern textbooks in English or German for cross-checking. Nothing goes into
+   a lesson that only one source says, unless the lesson says so.
+3. **Disagreements are shown, not hidden.** Replacement stars, the period of a renovated house, how to measure the
+   facing direction, and the remedies: the lesson gives the main views and says which one the app uses. A reader can't
+   catch a "mistake" that is really a difference between schools.
+4. **The public is the proofreader.** Every lesson and every reading has a **"Report an error"** link (an email with
+   the lesson or palace filled in, like the support link in the other apps). The free web launch in January works as
+   a public test before the store release; reports are collected in `docs/errata.md` and answered in the next version.
+
+Also:
+
 - All lesson texts and the 81 combination texts are written for the app, in plain language, from the traditional
   meanings, and not copied from a modern book (as with the I Ching texts).
-- **A practitioner proofreads** the lessons, the school choices in §2 and the combination texts before the store
-  release. Budget for this; it is the one external dependency.
+- **Careful wording:** no promises, no health or money predictions; remedies are described as what the tradition
+  does, not as cures (the wording check list in `CONTENT_REVIEW.md`, the same as in the other two apps).
 - German is written as German, not translated line by line (the BaZi German packs are the model).
 - A clear note in the app and the store text: traditional knowledge for learning and reflection, not a guarantee
   and not a replacement for a building survey, a doctor or an adviser.
+- **Optional, later:** if a consultant turns up after the web launch, a paid one-off check of lessons 7–16 and the
+  combination texts. Not a requirement for any release.
 
 ## 10. Timeline
 
@@ -192,10 +214,10 @@ nine weeks away, too short for the full app in both stores with review. So two r
 
 | Phase | Content | Target |
 |---|---|---|
-| 0. Decisions | name and domain, school choices, reviewer found, bundle ID | this week |
-| 1. Engine | `stars.js` + tests (72 charts, annual, monthly), `compass.js` tested on one Android phone and one iPhone | mid-December |
-| 2. Web launch | site + web app: This year, My home (free part), lessons 1–6, year pages 2027, the 48 facing pages; EN + DE | **before 10 January 2027** – gives search engines time before the peak |
-| 3. Full app | lessons 7–16, reading, Eight Mansions, monthly stars, floor plan, Premium, review by the practitioner | February–March |
+| 0. Decisions | name and domain, school choices, bundle ID; `SOURCES.md` started | this week |
+| 1. Engine | `stars.js` + tests against the published reference table (72 charts, replacement charts, annual, monthly), `compass.js` tested on one Android phone and one iPhone | mid-December |
+| 2. Web launch | site + web app: This year, My home (free part), lessons 1–6, year pages 2027, the 48 facing pages; EN + DE; "Report an error" on every lesson | **before 10 January 2027** – gives search engines time before the peak |
+| 3. Full app | lessons 7–16, reading, Eight Mansions, monthly stars, floor plan, Premium; fix what the web launch reports brought in; source list complete for every lesson | February–March |
 | 4. Stores | Play Store and App Store with Premium, store listings DE/EN, screenshots, cross-links in BaZi and I Ching | March–April 2027 |
 | 5. After launch | Spanish, price step to €7.99 after ~20 ratings, advanced lessons if asked for | from May |
 
@@ -209,13 +231,14 @@ If the web launch before Li Chun is too much, drop phase 2 to "year pages + This
 | Phone compass is wrong near metal, in steel-frame buildings or with magnetic cases | averaging, jump warning, manual degrees, "measure outside, 2–3 m from the door, three times" |
 | Users don't know the build year / period | "not sure" helper: last major renovation, moving-in year as a fallback, and show both possible charts |
 | Overlap with I Ching's paid feng shui module | Feng Shui Academy centres on Flying Stars; I Ching's module stays and links to it |
-| Review not ready in time | web launch only uses lessons 1–6 and the annual stars, which are least disputed |
+| No external proofreader: a wrong rule or meaning goes unnoticed | engine tested against a published table; two sources per claim in `SOURCES.md`; disputed points shown as such; "Report an error" everywhere; web launch as public test |
+| Few error reports come in | ask in the welcome flow and on the website; post the free web app where people learn feng shui and invite corrections |
 | App Store review sees it as "fortune telling" | Education category, course framing, no predictions, same wording that got BaZi/I Ching through |
 
 ## 12. Decisions for you
 
 1. Name and domain: *Feng Shui Academy* and `fengshuiacademy.app` / `.de`, if they are free?
 2. The school choices in §2, or another lineage you prefer?
-3. Who proofreads (and in which language first)?
+3. ~~Who proofreads?~~ Decided: no external proofreader; the four checks in §9 instead, optional paid check later.
 4. Go for the web launch before Li Chun 2027, or one full release in spring?
 5. Price: €4.99 launch, €7.99 later?
