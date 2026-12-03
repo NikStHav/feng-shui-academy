@@ -134,3 +134,16 @@ th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: lef
 .month b { display: block; font-size: 20px; }
 .month.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .month.now { background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
+
+/* Natal chart */
+.chart9 .cell { min-height: 104px; gap: 0; }
+.chart9 .cell.facing { border-color: var(--gold); }
+.chart9 .mw { display: flex; justify-content: space-between; width: 70%; font-size: 18px; font-weight: 700; margin-top: 2px; }
+.ms { color: #3d6b4f; } .ws { color: #2f5f8f; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .ms { color: #8fd1a6; } :where(:root:not([data-theme="light"])) .ws { color: #8fbbe8; } }
+.chart9 .bs { font-size: 28px; font-weight: 700; line-height: 1.05; }
+.chart9 .ys { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
+.chart9 .ys .dot { width: 9px; height: 9px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; align-items: center; }
+.legend span { display: inline-flex; gap: 5px; align-items: center; }
+details summary { cursor: pointer; color: var(--accent); }

@@ -1,9 +1,11 @@
 // Feng Shui Academy – screens and router. Built like I Ching Academy's app.js (hash routes, one render function per
 // screen, a bottom sheet), without a build step. Only "This year" is finished; the other tabs say what is coming.
 import { t, pick, lang, LOCALE, setLang, LANGS } from './i18n.js';
-import { annualChart, monthlyChart, solarYearOf, liChun, STARS } from './stars.js';
+import { annualChart, monthlyChart, solarYearOf, liChun, STARS, PALACES, natalChart, mountainAt, periodOfYear, periodRange } from './stars.js';
+import { startCompass, compassAvailable } from './compass.js';
 import { yearPillar } from './ganzhi.js';
 import { ANNUAL_STARS, AFFLICTIONS } from './content/year.js';
+import { FORMATIONS, WARNINGS } from './content/home.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -12,7 +14,8 @@ const DAY = 86400000;
 
 // ---------- settings ----------
 const SETTINGS_KEY = 'fsa.settings';
-const settings = (() => { try { return { southUp: false, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { southUp: false }; } })();
+const DEFAULTS = { southUp: false, homeTop: 'facing', showYear: true };
+const settings = (() => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...DEFAULTS }; } })();
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ } };
 
 // ---------- words ----------
@@ -33,12 +36,18 @@ const fmtDate = (ms, opts = { day: 'numeric', month: 'long', year: 'numeric' }) 
 const fmtDateTime = (ms) => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 
 // ---------- the nine-palace grid ----------
-const LAYOUT_NORTH = ['NW', 'N', 'NE', 'W', 'C', 'E', 'SW', 'S', 'SE'];
-const LAYOUT_SOUTH = ['SE', 'S', 'SW', 'E', 'C', 'W', 'NE', 'N', 'NW'];
+// The grid read row by row, with `top` in the top middle: the eight outer cells go clockwise from there.
+const RING = [1, 2, 5, 8, 7, 6, 3, 0];
+function layoutFor(top) {
+  const out = Array(9); out[4] = 'C';
+  const i = PALACES.indexOf(top);
+  RING.forEach((cell, k) => { out[cell] = PALACES[(i + k) % 8]; });
+  return out;
+}
 
 /** stars: { C: n, N: n, … }; marks: { palace: [{ text, ok }] }; cls: { palace: 'warn' | 'good' } */
 function grid(stars, marks = {}, cls = {}, id = '') {
-  const layout = settings.southUp ? LAYOUT_SOUTH : LAYOUT_NORTH;
+  const layout = layoutFor(settings.southUp ? 'S' : 'N');
   return `<div class="grid9"${id ? ` id="${id}"` : ''}>${layout.map((p) => `
     <button class="cell${p === 'C' ? ' centre' : ''}${cls[p] ? ` ${cls[p]}` : ''}" data-p="${p}" type="button" aria-label="${esc(`${dirName(p)}: ${stars[p]}`)}">
       <span class="dir">${esc(dirShort(p))}</span>
@@ -61,8 +70,9 @@ function bindOrientation(rerender) {
 
 // ---------- sheet ----------
 const sheet = $('#sheet-backdrop');
-function openSheet(html) { $('#sheet-body').innerHTML = html; sheet.hidden = false; }
-function closeSheet() { sheet.hidden = true; }
+let sheetCleanup = null; // called once when the sheet closes (e.g. to stop the compass)
+function openSheet(html, onClose = null) { sheetCleanup?.(); sheetCleanup = onClose; $('#sheet-body').innerHTML = html; sheet.hidden = false; }
+function closeSheet() { sheet.hidden = true; const f = sheetCleanup; sheetCleanup = null; f?.(); }
 $('#sheet-close').addEventListener('click', closeSheet);
 sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
 
@@ -178,6 +188,216 @@ function renderYear(arg) {
   });
 }
 
+
+// ---------- My home ----------
+const HOMES_KEY = 'fsa.homes';
+const loadHomes = () => { try { return JSON.parse(localStorage.getItem(HOMES_KEY) || '[]'); } catch { return []; } };
+const saveHomes = (list) => { try { localStorage.setItem(HOMES_KEY, JSON.stringify(list)); } catch { /* ignore */ } };
+const isPeriodStart = (y) => ((y - 1864) % 20 + 20) % 20 === 0;
+const fmtDeg = (d) => `${(Math.round(d * 10) / 10).toLocaleString(LOCALE)}°`;
+
+/** The solar year a building counts from: in a period's first year, completion before Li Chun belongs to the last period. */
+const buildYear = (h) => (isPeriodStart(h.year) && h.afterLiChun === false ? h.year - 1 : h.year);
+function chartOf(h) {
+  return natalChart({ period: periodOfYear(buildYear(h)), facing: h.facing, replacement: h.replacement || 'auto' });
+}
+const mountainLabel = (m) => `${mountainCode(m)} · ${m.name} ${m.zh}`;
+
+/** Grid of a natal chart: mountain star top left, water star top right, period star large, optional annual star. */
+function chartGrid(c, annual = null) {
+  const top = settings.homeTop === 'facing' ? c.facing.palace : settings.homeTop;
+  return `<div class="grid9 chart9" id="hgrid">${layoutFor(top).map((p) => {
+    const x = c.palaces[p];
+    const role = p === c.facing.palace ? t('Facing') : p === c.sitting.palace ? t('Sitting') : '';
+    return `<button class="cell${p === 'C' ? ' centre' : ''}${p === c.facing.palace ? ' facing' : ''}" data-p="${p}" type="button"
+      aria-label="${esc(t('{d}: mountain {m}, water {w}, period {b}', { d: dirName(p), m: x.mountain, w: x.water, b: x.base }))}">
+      <span class="dir">${esc(dirShort(p))}${role ? ` · ${esc(role)}` : ''}</span>
+      <span class="mw"><span class="ms">${x.mountain}</span><span class="ws">${x.water}</span></span>
+      <span class="bs">${x.base}</span>
+      ${annual ? `<span class="ys" title="${esc(t('Annual star'))}"><i class="dot s${annual[p]}"></i>${annual[p]}</span>` : ''}
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function homeTopSwitch() {
+  const o = settings.homeTop;
+  return `<div class="seg" id="htop" role="group" aria-label="${esc(t('Orientation'))}">
+    <button type="button" data-o="facing" class="${o === 'facing' ? 'on' : ''}">${t('Facing at the top')}</button>
+    <button type="button" data-o="N" class="${o === 'N' ? 'on' : ''}">${t('North')}</button>
+    <button type="button" data-o="S" class="${o === 'S' ? 'on' : ''}">${t('South')}</button></div>`;
+}
+
+function renderHomeIntro() {
+  setTitle(t('My home'));
+  view.innerHTML = `
+    <div class="card hero"><div class="zh-year">宅</div>
+      <div style="font-size:20px;font-weight:600">${t('The Flying Star chart of your home')}</div>
+      <p class="small">${t('Two things are needed: the direction your home faces, and when it was built. The app does the rest.')}</p></div>
+    <div class="card"><ol class="how-to">
+      <li><b>${t('The facing direction')}</b><br><span class="small muted">${t('Usually the side with the front door and the street. Measure it with a compass or the phone, standing outside, looking away from the building.')}</span></li>
+      <li><b>${t('When it was built')}</b><br><span class="small muted">${t('The year the building was finished. It decides the period of the home.')}</span></li>
+    </ol><a class="btn block" href="#/home/new">${t('Add your home')}</a></div>
+    <p class="note">${t('Everything stays on this device. Nothing is sent anywhere.')}</p>`;
+}
+
+function renderHomeForm(id) {
+  const homes = loadHomes();
+  const h = homes.find((x) => x.id === id) || { name: '', facing: null, year: null, afterLiChun: null, replacement: 'auto' };
+  setTitle(id ? t('Edit home') : t('Add your home'), true);
+  const thisYear = new Date().getFullYear();
+  view.innerHTML = `
+    <form class="card" id="hform" novalidate>
+      <label for="hname">${t('Name')}</label>
+      <input id="hname" maxlength="40" placeholder="${esc(t('My home'))}" value="${esc(h.name || '')}">
+
+      <label for="hfacing">${t('Facing direction (degrees, magnetic compass)')}</label>
+      <div class="row"><input id="hfacing" type="number" inputmode="decimal" min="0" max="360" step="0.5" value="${h.facing ?? ''}" placeholder="0–360">
+        <button class="btn secondary" type="button" id="hcompass" style="flex:0 0 auto">${t('Use the phone')}</button></div>
+      <div class="help" id="hfacing-info">${t('Stand outside, a few steps from the front door, with your back to the building, and read the direction you are looking.')}</div>
+
+      <label for="hyear">${t('Year the building was finished')}</label>
+      <input id="hyear" type="number" inputmode="numeric" min="1700" max="${thisYear}" value="${h.year ?? ''}" placeholder="${t('e.g. 1998')}">
+      <div class="help" id="hyear-info">${t('Not sure? Use the year you know best (the land registry or the seller often knows). Some schools count a major renovation (new roof, the inside rebuilt) as a new start; this app uses the year the building was finished.')}</div>
+      <div id="hlc" hidden>
+        <label>${t('Finished before or after Li Chun (about 4 February)?')}</label>
+        <div class="seg" id="hlc-seg"><button type="button" data-v="before">${t('Before')}</button><button type="button" data-v="after">${t('After')}</button></div>
+      </div>
+
+      <details style="margin-top:14px"><summary class="small">${t('Advanced')}</summary>
+        <label>${t('Replacement stars (替卦)')}</label>
+        <div class="seg" id="hrep"><button type="button" data-v="auto">${t('When the facing is off centre')}</button><button type="button" data-v="never">${t('Never')}</button></div>
+        <div class="help">${t('Schools differ here. With the first setting the app uses replacement stars when the facing is more than 4.5° from the centre of its mountain.')}</div>
+      </details>
+      <p class="error" id="herr" hidden></p>
+      <button class="btn block" type="submit" style="margin-top:16px">${t('Show the chart')}</button>
+      ${id ? `<button class="btn secondary block" type="button" id="hdel" style="margin-top:10px">${t('Delete this home')}</button>` : ''}
+    </form>`;
+
+  let afterLiChun = h.afterLiChun, replacement = h.replacement || 'auto';
+  const setSeg = (sel, v) => view.querySelectorAll(`${sel} [data-v]`).forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  setSeg('#hrep', replacement);
+  if (afterLiChun !== null) setSeg('#hlc-seg', afterLiChun ? 'after' : 'before');
+  const facingIn = $('#hfacing'), yearIn = $('#hyear');
+  const facingInfo = () => {
+    const d = parseFloat(String(facingIn.value).replace(',', '.'));
+    if (!(d >= 0 && d <= 360)) return;
+    const f = mountainAt(d), s = mountainAt(d + 180);
+    $('#hfacing-info').textContent = t('Facing {f} ({d}), sitting {s}', { f: `${dirName(f.mountain.palace)} ${mountainLabel(f.mountain)}`, d: fmtDeg(f.degrees), s: `${dirName(s.mountain.palace)} ${mountainLabel(s.mountain)}` });
+  };
+  const yearInfo = () => {
+    const y = Number(yearIn.value);
+    $('#hlc').hidden = !(y >= 1700 && isPeriodStart(y));
+    if (y >= 1700 && y <= thisYear) {
+      const r = periodRange(y);
+      $('#hyear-info').textContent = t('Period {p} ({a}–{b})', { p: r.period, a: r.first, b: r.last });
+    }
+  };
+  facingIn.addEventListener('input', facingInfo); yearIn.addEventListener('input', yearInfo);
+  facingInfo(); yearInfo();
+  $('#hlc-seg').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; afterLiChun = b.dataset.v === 'after'; setSeg('#hlc-seg', b.dataset.v); });
+  $('#hrep').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; replacement = b.dataset.v; setSeg('#hrep', replacement); });
+  $('#hcompass').addEventListener('click', () => compassSheet((deg) => { facingIn.value = Math.round(deg * 2) / 2; facingInfo(); }));
+  $('#hdel')?.addEventListener('click', () => {
+    if (!confirm(t('Delete this home?'))) return;
+    saveHomes(loadHomes().filter((x) => x.id !== id)); go('#/home');
+  });
+  $('#hform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const facing = parseFloat(String(facingIn.value).replace(',', '.')), year = Number(yearIn.value);
+    const err = !(facing >= 0 && facing <= 360) ? t('Please enter the facing direction in degrees (0–360).')
+      : !(Number.isInteger(year) && year >= 1700 && year <= thisYear) ? t('Please enter the year the building was finished.')
+        : isPeriodStart(year) && afterLiChun === null ? t('Please say whether it was finished before or after Li Chun.') : '';
+    if (err) { $('#herr').textContent = err; $('#herr').hidden = false; return; }
+    const rec = { id: id || `h${Date.now().toString(36)}`, name: $('#hname').value.trim(), facing: facing % 360, year,
+      afterLiChun: isPeriodStart(year) ? afterLiChun : null, replacement, created: h.created || Date.now() };
+    const list = loadHomes().filter((x) => x.id !== rec.id);
+    list.unshift(rec); saveHomes(list);
+    go(`#/home/${rec.id}`, true);
+  });
+}
+
+function compassSheet(onUse) {
+  if (!compassAvailable()) {
+    openSheet(`<h3 style="margin-top:0">${t('Compass')}</h3><p>${t('This device has no compass the app can read. Use a real compass and enter the degrees.')}</p>`);
+    return;
+  }
+  openSheet(`<h3 style="margin-top:0">${t('Compass')}</h3>
+    <p class="small">${t('Hold the phone flat, with its top edge pointing straight out from the front of the building. Keep away from cars, railings and other metal.')}</p>
+    <div class="center"><div class="score-big" id="cdeg" style="font-size:44px;font-weight:700;color:var(--accent)">–</div><div class="small muted" id="cinfo">${t('Waiting for the compass…')}</div></div>
+    <button class="btn block" id="cuse" type="button" disabled style="margin-top:14px">${t('Use this reading')}</button>
+    <p class="help">${t('Phone compasses can be off by several degrees. Measure three times at different spots and compare with a real compass if you can.')}</p>`,
+  () => { closed = true; stop?.(); });
+  let last = null, stop = null, closed = false;
+  startCompass((r) => {
+    last = r;
+    $('#cdeg').textContent = fmtDeg(r.mean);
+    const m = mountainAt(r.mean).mountain;
+    $('#cinfo').textContent = r.spread > 5 ? t('Unsteady reading – move away from metal and hold still') : `${dirName(m.palace)} ${mountainLabel(m)}`;
+    $('#cuse').disabled = r.samples < 5 || r.spread > 5;
+  }).then((s) => { stop = s; if (closed) s(); }).catch((e) => {
+    $('#cinfo').textContent = e.message === 'denied' ? t('The compass was not allowed. Enter the degrees by hand instead.') : t('This device has no compass the app can read. Use a real compass and enter the degrees.');
+  });
+  $('#cuse').addEventListener('click', () => { if (last) onUse(last.mean); closeSheet(); });
+}
+
+function chartPalaceSheet(c, p, annual) {
+  const x = c.palaces[p];
+  const role = p === c.facing.palace ? t('the facing palace') : p === c.sitting.palace ? t('the sitting palace') : '';
+  return `<h3 style="margin-top:0">${esc(dirName(p))}${role ? ` · ${esc(role)}` : ''}</h3>
+    <table><tr><th>${t('Mountain star')}</th><td>${x.mountain} · ${esc(t(STARS[x.mountain].colour))} <span class="zh muted">${STARS[x.mountain].zh}</span></td></tr>
+    <tr><th>${t('Water star')}</th><td>${x.water} · ${esc(t(STARS[x.water].colour))} <span class="zh muted">${STARS[x.water].zh}</span></td></tr>
+    <tr><th>${t('Period star')}</th><td>${x.base}</td></tr>
+    ${annual ? `<tr><th>${t('Annual star')}</th><td>${annual[p]}</td></tr>` : ''}</table>
+    <p class="small muted">${t('The mountain star is read for people: health and relationships. The water star is read for activity and money. What each pair means is explained in the lessons.')}</p>`;
+}
+
+function renderHome(id) {
+  const homes = loadHomes();
+  const h = homes.find((x) => x.id === id);
+  if (!h) { go('#/home', true); return; }
+  const c = chartOf(h);
+  const r = periodRange(buildYear(h));
+  const year = solarYearOf(Date.now());
+  const annual = settings.showYear ? annualChart(year).stars : null;
+  setTitle(h.name || t('My home'), homes.length > 1);
+  const warnings = [...c.warnings, ...(c.replaced && c.replacementDiffers ? ['replaced'] : [])];
+  view.innerHTML = `
+    <div class="card hero">
+      <div style="font-size:22px;font-weight:600">${esc(h.name || t('My home'))}</div>
+      <p class="small">${t('Facing {f} ({d}) · sitting {s}', { f: `${dirName(c.facing.palace)} ${mountainLabel(c.facing)}`, d: fmtDeg(c.degrees), s: mountainLabel(c.sitting) })}</p>
+      <p class="small">${t('Built {y} · Period {p} ({a}–{b})', { y: h.year, p: c.period, a: r.first, b: r.last })}${c.replaced ? ` · ${t('replacement stars')}` : ''}</p>
+    </div>
+    ${warnings.map((w) => `<p class="tip" style="margin:0 0 14px">${esc(pick(WARNINGS[w]))}</p>`).join('')}
+    <div class="card">
+      <h3 style="margin-top:0">${t('The chart of your home')}</h3>
+      ${homeTopSwitch()}
+      ${chartGrid(c, annual)}
+      <div class="legend small muted"><span><b class="ms">4</b> ${t('mountain star')}</span><span><b class="ws">3</b> ${t('water star')}</span><span><b>8</b> ${t('period star')}</span>${annual ? `<span><i class="dot s9"></i> ${t('annual star {y}', { y: year })}</span>` : ''}</div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="hyearstars" style="width:auto;min-height:0" ${settings.showYear ? 'checked' : ''}> ${t('Show this year\'s stars')}</label>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">${t('What stands out')}</h3>
+      ${c.formations.map((f) => { const x = pick(FORMATIONS[f]); return `<div class="star-row"><div><div class="t">${esc(x.title)}</div><p class="small">${esc(x.text)}</p></div></div>`; }).join('')}
+      <p class="small muted">${t('The full reading, palace by palace, comes with the lessons.')}</p>
+    </div>
+    <div class="row"><a class="btn secondary" href="#/home/edit/${h.id}">${t('Edit')}</a></div>
+    <p class="note">${t('Directions are measured with a magnetic compass from the centre of your home. This is traditional knowledge for learning and reflection, not a guarantee and not a replacement for professional advice.')}</p>`;
+
+  $('#htop').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (!b) return; settings.homeTop = b.dataset.o; saveSettings(); renderHome(id); });
+  $('#hyearstars').addEventListener('change', (e) => { settings.showYear = e.target.checked; saveSettings(); renderHome(id); });
+  $('#hgrid').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) openSheet(chartPalaceSheet(c, b.dataset.p, annual)); });
+}
+
+function routeHome(arg) {
+  const [a, b] = String(arg || '').split('/');
+  if (a === 'new') return renderHomeForm(null);
+  if (a === 'edit') return renderHomeForm(b);
+  if (a) return renderHome(a);
+  const homes = loadHomes();
+  if (homes.length) return renderHome(homes[0].id);
+  return renderHomeIntro();
+}
+
 // ---------- placeholders for the tabs still to come ----------
 function coming(title, text) {
   setTitle(title);
@@ -186,13 +406,14 @@ function coming(title, text) {
 }
 
 // ---------- router ----------
-function setTitle(title) { $('#title').textContent = title; $('#back').hidden = true; }
+function setTitle(title, back = false) { $('#title').textContent = title; $('#back').hidden = !back; }
+$('#back').addEventListener('click', () => { if (history.length > 1) history.back(); else go('#/year'); });
 function go(hash, replace = false) { if (replace) location.replace(hash); else location.hash = hash; }
 
 const routes = {
   year: (arg) => renderYear(arg),
   learn: () => coming(t('Learn'), t('The course is being written: 16 lessons from the basics to reading your own home. The first six lessons will be here in January.')),
-  home: () => coming(t('My home'), t('Here you will measure your home\'s facing direction and see its Flying Star chart. Coming soon.')),
+  home: (arg) => routeHome(arg),
   quiz: () => coming(t('Quiz'), t('Quizzes on the stars, the directions and the periods are coming with the lessons.')),
 };
 

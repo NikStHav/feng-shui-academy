@@ -222,3 +222,14 @@ test('monthly stars', () => {
   assert.ok(m.start < day(2026, 3, 10) && m.end > day(2026, 3, 10));
   assert.ok(m.end - m.start > 29 * 86400000 && m.end - m.start < 32 * 86400000);
 });
+
+test('compass: circular mean and spread', async () => {
+  const { circularStats, headingFrom } = await import('../www/js/compass.js');
+  const a = circularStats([359, 1, 0]);
+  assert.ok(Math.abs(((a.mean + 180) % 360) - 180) < 1e-9); // mean 0 across north
+  assert.ok(a.spread < 1);
+  assert.ok(circularStats([0, 90, 180, 270]).spread > 50);
+  assert.equal(headingFrom({ webkitCompassHeading: 182 }), 182);
+  assert.equal(headingFrom({ absolute: true, alpha: 90 }), 270);
+  assert.equal(headingFrom({ alpha: 90 }), null);
+});

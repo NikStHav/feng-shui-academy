@@ -36,6 +36,36 @@ for (const locale of ['en-GB', 'de-DE']) {
       if (await page.locator('#sheet-backdrop').isHidden()) errors.push(`${hash}: sheet did not open`);
       await page.locator('#sheet-close').click();
     }
+    if (hash === '#/home') {
+      // add a home: facing 180° (S2), finished 2005 → Period 8, double facing
+      await page.click('a[href="#/home/new"]');
+      await page.fill('#hname', 'Test');
+      await page.fill('#hfacing', '180');
+      await page.fill('#hyear', '2005');
+      await page.click('#hform button[type=submit]');
+      await page.waitForSelector('#hgrid');
+      const cells = await page.locator('#hgrid .cell').count();
+      if (cells !== 9) errors.push(`home: ${cells} cells`);
+      const top = await page.locator('#hgrid .cell').nth(1).getAttribute('data-p');
+      if (top !== 'S') errors.push(`home: facing palace not at the top (${top})`);
+      const south = await page.locator('#hgrid .cell[data-p="S"] .mw').innerText();
+      if (south.replace(/\s+/g, '') !== '88') errors.push(`home: S palace mountain/water ${south}`);
+      await page.locator('#hgrid .cell').nth(4).click();
+      if (await page.locator('#sheet-backdrop').isHidden()) errors.push('home: sheet did not open');
+      await page.locator('#sheet-close').click();
+      await page.click('a[href^="#/home/edit/"]');
+      await page.waitForSelector('#hform');
+      await page.fill('#hyear', '2024');
+      if (await page.locator('#hlc').isHidden()) errors.push('home: Li Chun question not shown for 2024');
+      await page.click('#hform button[type=submit]');
+      if (await page.locator('#herr').isHidden()) errors.push('home: no error without the Li Chun answer');
+      if (shots) await page.screenshot({ path: new URL(`./out/${locale}-home-form.png`, import.meta.url).pathname, fullPage: true });
+      await page.click('#hlc-seg [data-v="after"]');
+      await page.click('#hform button[type=submit]');
+      await page.waitForSelector('#hgrid');
+      const hero = await page.locator('.hero').innerText();
+      if (!/Periode? 9 /.test(hero)) errors.push(`home: 2024 after Li Chun should be Period 9 (${hero})`);
+    }
     const missing = await page.evaluate(() => [...(window.__i18nMissing || [])]);
     if (missing.length) errors.push(`${hash}: missing ${locale}: ${missing.join(' | ')}`);
     if (shots) await page.screenshot({ path: new URL(`./out/${locale}-${hash.replace(/[#/]+/g, '_')}.png`, import.meta.url).pathname, fullPage: true });
