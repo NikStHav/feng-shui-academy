@@ -17,17 +17,18 @@ so. Nothing in this file has been checked page by page yet. The column "Checked"
 | SHEN | Shen Zhureng 沈竹礽, Shen Shi Xuan Kong Xue 沈氏玄空學 (1925) | natal chart method, replacement stars (替卦), formations |
 | WONG | Eva Wong, A Master Course in Feng-Shui (Shambhala, 2001) | Form school; Flying Stars in English |
 | SKIN | Stephen Skinner, Flying Star Feng Shui (Tuttle, 2003) | Flying Stars in English; chart tables for the reference check |
+| WB | Wikibooks, Feng Shui: Substitute Star, the charts of Periods 1–9 (CC BY-SA) | the reference table: 432 charts, without and with replacement stars |
 | MEEUS | Jean Meeus, Astronomical Algorithms (2nd ed., 1998) | sun longitude: Li Chun and the solar terms |
 
 ## The engine (`www/js/stars.js`, `www/js/astro.js`)
 
 | Rule | Sources | Tested | Checked |
 |---|---|---|---|
-| Lo Shu and the flight path C, NW, W, NE, S, N, SW, E, SE | SHEN, SKIN | `stars.test.mjs` | – |
-| 24 mountains of 15°, N1 Ren from 337.5° | QN, SHEN, SKIN | yes | – |
-| Yin/yang of the mountains: cardinal palaces + − −, corner palaces − + + | QN, SHEN | yes | – |
-| Natal chart: period star of the sitting/facing palace to the centre, direction from the mountain at the same position in that star's home palace; 5 takes the mountain's own | SHEN, SKIN | yes, worked examples | – |
-| Replacement stars table (子癸甲申→1; 壬卯乙未坤→2; 乾亥辰巽巳戌→6; 酉辛丑艮丙→7; 寅午庚丁→9) | SHEN, SKIN | yes | – |
+| Lo Shu and the flight path C, NW, W, NE, S, N, SW, E, SE | SHEN, SKIN | `stars.test.mjs` || WB table, all 216 charts match |
+| 24 mountains of 15°, N1 Ren from 337.5° | QN, SHEN, SKIN | yes || WB table, all 216 charts match |
+| Yin/yang of the mountains: cardinal palaces + − −, corner palaces − + + | QN, SHEN | yes || WB table, all 216 charts match |
+| Natal chart: period star of the sitting/facing palace to the centre, direction from the mountain at the same position in that star's home palace; 5 takes the mountain's own | SHEN, SKIN | yes, worked examples || WB table, all 216 charts match |
+| Replacement stars table (子癸甲申→1; 壬卯乙未坤→2; 乾亥辰巽巳戌→6; 酉辛丑艮丙→7; 寅午庚丁→9) | SHEN, SKIN | yes || WB table: 168 of 216 match; the 48 others are the 5 (below) |
 | Replacement stars from 4.5° off the mountain centre | SKIN; **schools differ** | yes | – |
 | Void lines within 1.5° of a mountain/palace line | SKIN; **schools differ** | yes | – |
 | Formations: wang shan wang shui, shang shan xia shui, double sitting/facing, combination of ten, pearl string, parent string, Fu Yin, Fan Yin | SHEN, SKIN | yes | – |
@@ -37,9 +38,16 @@ so. Nothing in this file has been checked page by page yet. The column "Checked"
 | Monthly centre star: month 1 is 8, 5 or 2 by the year branch, one less each month | ZBJ, SKIN | yes | – |
 | Tai Sui (year branch), Year Breaker (opposite), Three Killings by branch group | SKIN, WONG | yes | – |
 
-**Outstanding: the reference check.** All 24 facings × 9 periods are to be compared with a published chart table
-(SKIN or another book). The tests already check worked examples and the properties every correct chart has. A
-table check needs either the book or network access to a published table.
+**The reference check (3 December 2026).** `test/reference.test.mjs` compares the engine with the published WB
+table of all 432 charts (9 periods × 24 facings, without and with replacement stars; the table is kept in
+`test/fixtures/wikibooks-charts.json`).
+
+- All 216 charts **without** replacement stars match.
+- Of the 216 **with** replacement stars, 168 match. The 48 others are exactly the charts where the star to be
+  replaced is the **5**: the table keeps the 5 (flying by the mountain's own yin or yang), the app gives it the
+  mountain's replacement star. A school difference – to be decided, see below.
+- The WB table also uses replacement stars only on **some edges** of a mountain: towards a neighbour of the other
+  yin/yang, or across a palace line (e.g. S2 only towards S1, not towards S3). The app uses them at both edges.
 
 ## Texts (`www/js/content/`)
 
@@ -69,6 +77,8 @@ up. Changing a choice means changing the page, the lesson and, where there is on
 | When the year begins | Li Chun; months at the Jie terms | – | 14 |
 | Replacement stars | from 4.5° off centre | per home: on / never | 11, 13 |
 | Void lines | 1.5° | – | 5 |
+| Replacement of the 5 | the mountain's replacement star (WB keeps the 5) – **open** | – | 11, 13 |
+| Which edges get replacement stars | both edges (WB: only towards the other yin/yang or across a palace line) – **open** | – | 11, 13 |
 
 ## Factual errors that were reported
 
