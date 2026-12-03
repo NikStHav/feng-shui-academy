@@ -1,0 +1,10 @@
+{
+  "name": "feng-shui-academy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learn Flying Stars feng shui for your own home – offline Android, iPhone & web app",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
