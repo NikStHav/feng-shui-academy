@@ -175,6 +175,10 @@ export default {
   'father': 'Vater', 'mother': 'Mutter', 'eldest son': 'ältester Sohn', 'middle son': 'mittlerer Sohn', 'youngest son': 'jüngster Sohn',
   'eldest daughter': 'älteste Tochter', 'middle daughter': 'mittlere Tochter', 'youngest daughter': 'jüngste Tochter',
 
+  // web version
+  'Legal notice (Impressum)': 'Impressum',
+  'Privacy': 'Datenschutz',
+
   // elements, animals, star colours (used with t() on data)
   'Wood': 'Holz', 'Fire': 'Feuer', 'Earth': 'Erde', 'Metal': 'Metall', 'Water': 'Wasser',
   'Rat': 'Ratte', 'Ox': 'Büffel', 'Tiger': 'Tiger', 'Rabbit': 'Hase', 'Dragon': 'Drache', 'Snake': 'Schlange',

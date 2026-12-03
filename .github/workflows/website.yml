@@ -1,0 +1,42 @@
+name: Feng Shui Academy (Website)
+
+# Publishes the website (landing, year and facing pages, legal pages) and the web app (/app/) to GitHub Pages.
+# One-time setup: Settings → Pages → Source: "GitHub Actions". Then run this workflow (Actions → Run workflow).
+# It also runs by itself on 5 February, the day after Li Chun, so the year pages move on to the new year.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 5 2 *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.x'
+      - name: Unit tests
+        run: npm test
+      - name: Release check (legal pages)
+        run: node tools/check-release.mjs
+      - name: Build website
+        run: node tools/build-site.mjs dist/site ${{ github.run_number }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

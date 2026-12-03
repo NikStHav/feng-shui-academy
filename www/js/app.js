@@ -8,6 +8,7 @@ import { ANNUAL_STARS, AFFLICTIONS } from './content/year.js';
 import { FORMATIONS, WARNINGS } from './content/home.js';
 import { LESSONS, COMING } from './content/lessons.js';
 import { renderDiagrams } from './diagrams.js';
+import { WEB_BUILD } from './build-flags.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -511,6 +512,7 @@ function router() {
   const tab = { lesson: 'learn' }[route] || route;
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   routes[route](rest.length ? decodeURIComponent(rest.join('/')) : undefined);
+  if (WEB_BUILD) view.insertAdjacentHTML('beforeend', `<p class="web-foot small muted"><a href="../">fengshuiacademy.app</a> · <a href="../impressum.html">${t('Legal notice (Impressum)')}</a> · <a href="../${lang === 'de' ? 'datenschutz' : 'privacy'}.html">${t('Privacy')}</a></p>`);
   view.scrollTop = 0;
 }
 
@@ -528,3 +530,4 @@ langBtn.addEventListener('click', () => {
 window.addEventListener('hashchange', router);
 router();
 window.__fsStarted = true;
+if (WEB_BUILD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
