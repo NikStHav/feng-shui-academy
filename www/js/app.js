@@ -1,7 +1,7 @@
 // Feng Shui Academy – screens and router. Built like I Ching Academy's app.js (hash routes, one render function per
 // screen, a bottom sheet), without a build step. Only "This year" is finished; the other tabs say what is coming.
 import { t, pick, lang, LOCALE, setLang, LANGS } from './i18n.js';
-import { annualChart, monthlyChart, solarYearOf, liChun, STARS, PALACES, natalChart, mountainAt, periodOfYear, periodRange } from './stars.js';
+import { annualChart, monthlyChart, solarYearOf, liChun, STARS, PALACES, natalChart, mountainAt, periodOfYear, periodRange, replacementEdge } from './stars.js';
 import { startCompass, compassAvailable } from './compass.js';
 import { yearPillar } from './ganzhi.js';
 import { ANNUAL_STARS, AFFLICTIONS } from './content/year.js';
@@ -271,7 +271,7 @@ function renderHomeForm(id, facing = null) {
       <details style="margin-top:14px"><summary class="small">${t('Advanced')}</summary>
         <label>${t('Replacement stars (替卦)')}</label>
         <div class="seg" id="hrep"><button type="button" data-v="auto">${t('When the facing is off centre')}</button><button type="button" data-v="never">${t('Never')}</button></div>
-        <div class="help">${t('Schools differ here. With the first setting the app uses replacement stars when the facing is more than 4.5° from the centre of its mountain.')}</div>
+        <div class="help">${t('Schools differ here. With the first setting the app uses replacement stars when the facing is within 3° of an edge of its mountain where the table uses them.')}</div>
       </details>
       <p class="error" id="herr" hidden></p>
       <button class="btn block" type="submit" style="margin-top:16px">${t('Show the chart')}</button>
@@ -453,7 +453,7 @@ function renderCompass() {
     $('#lp-sitting').textContent = t('Facing {f} – sitting {s}', { f: mountainCode(m), s: `${mountainCode(s.mountain)} · ${s.mountain.name} ${s.mountain.zh}` });
     const off = Math.abs(f.offset);
     const warn = f.toPalaceEdge < 1.5 ? t('On the line between two palaces (大空亡)') : f.toMountainEdge < 1.5 ? t('On the line between two mountains (小空亡)')
-      : off > 4.5 ? t('{d} from the centre of the mountain: the app uses replacement stars here (替卦).', { d: fmtDeg(off) }) : '';
+      : off > 4.5 && replacementEdge(f) ? t('{d} from the centre of the mountain: the app uses replacement stars here (替卦).', { d: fmtDeg(off) }) : '';
     $('#lp-warn').innerHTML = warn ? `<p class="tip" style="margin:8px 0 0">${esc(warn)}</p>` : '';
     view.querySelectorAll('.lp-m').forEach((p) => p.classList.toggle('on', Number(p.dataset.m) === m.index));
     view.querySelectorAll('.lp-p').forEach((p) => p.classList.toggle('on', p.dataset.p === m.palace));

@@ -5,7 +5,10 @@
 // School (see PLAN.md §2): San Yuan Xuan Kong Flying Stars on the magnetic compass, as taught after Shen Zhulin.
 // Choices that other lineages make differently are options here, with the default named:
 //   - replacement stars: used when the facing lies more than `replacementFrom` degrees (default 4.5°, i.e. within 3°
-//     of the mountain's edge) from the centre of its mountain; 'never' and 'always' are available
+//     of the mountain's edge) from the centre of its mountain, and only at an edge towards a neighbour of the other
+//     yin/yang or across a palace line (e.g. S2 towards S1, not towards S3); when the star to be replaced is the 5, it
+//     stays the 5. Both as in the published table the engine is tested against (test/reference.test.mjs, SOURCES.md).
+//     'never' and 'always' are available
 //   - void lines: within 1.5° of a palace edge (大空亡) or of a mountain edge (小空亡) the chart is marked unreliable
 //   - the solar year, and so the period and the annual stars, start at Li Chun (立春, the sun at 315°)
 import { findSolarLongitude, sunLongitude, jdFromMs } from './astro.js';
@@ -134,10 +137,21 @@ export const periodOfDate = (year, month, day) => periodOfYear(solarYearOf(Date.
  * The natal chart of a building.
  *   period       the building's period (1–9)
  *   facing       facing direction in degrees (magnetic compass), or a mountain key / code ('wu', 'S2')
- *   replacement  'auto' (default): replacement stars when |offset| > replacementFrom; 'never'; 'always'
+ *   replacement  'auto' (default): replacement stars when |offset| > replacementFrom at an edge where they apply
+ *                (replacementEdge); 'never'; 'always'
  *   replacementFrom  degrees from the mountain centre (default 4.5)
  * Returns { period, facing, sitting, replaced, palaces: { C: { base, mountain, water }, … }, formations, warnings }.
  */
+/**
+ * Whether the edge a facing leans towards is one where replacement stars apply: the neighbouring mountain on that side
+ * is of the other yin/yang, or lies in another palace. Leaning towards a neighbour of the same palace and the same
+ * yin/yang (S2 towards S3) keeps the ordinary chart.
+ */
+export function replacementEdge(f) {
+  const m = f.mountain, n = MOUNTAINS[(m.index + (f.offset < 0 ? 23 : 1)) % 24];
+  return n.palace !== m.palace || n.yang !== m.yang;
+}
+
 export function natalChart({ period, facing, replacement = 'auto', replacementFrom = 4.5 }) {
   if (!(period >= 1 && period <= 9)) throw new RangeError('period must be 1–9');
   const deg = typeof facing === 'number' ? facing : (MOUNTAIN_BY_KEY[facing] || MOUNTAIN_BY_CODE[facing])?.centre;
@@ -145,7 +159,7 @@ export function natalChart({ period, facing, replacement = 'auto', replacementFr
   const f = mountainAt(deg);
   const facingM = f.mountain;
   const sittingM = MOUNTAINS[(facingM.index + 12) % 24];
-  const replaced = replacement === 'always' || (replacement === 'auto' && Math.abs(f.offset) > replacementFrom);
+  const replaced = replacement === 'always' || (replacement === 'auto' && Math.abs(f.offset) > replacementFrom && replacementEdge(f));
 
   const base = fly(period, true);
   // The star in the sitting (facing) palace goes to the centre as mountain (water) star. Its direction comes from the
@@ -154,7 +168,7 @@ export function natalChart({ period, facing, replacement = 'auto', replacementFr
   const lead = (m) => {
     const s = base[m.palace];
     const rule = s === 5 ? m : mountainIn(LO_SHU_PALACE[s], m.sub);
-    return { star: s, rule, centre: replaced ? REPLACEMENT[rule.key] : s, forward: rule.yang };
+    return { star: s, rule, centre: replaced && s !== 5 ? REPLACEMENT[rule.key] : s, forward: rule.yang };
   };
   const mt = lead(sittingM), wt = lead(facingM);
   const mountain = fly(mt.centre, mt.forward), water = fly(wt.centre, wt.forward);

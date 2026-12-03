@@ -1,5 +1,5 @@
 {
-"source": "Wikibooks, Feng Shui/Substitute Star/Substitute Stars Of Period 1–9 (https://en.wikibooks.org/wiki/Feng_Shui/Substitute_Star), retrieved 2026-12-03, CC BY-SA 4.0. Each chart: palaces SE,S,SW,E,C,W,NE,N,NW as 'mountain base water'.",
+"source": "Wikibooks, Feng Shui/Substitute Star/Substitute Stars Of Period 1–9 (https://en.wikibooks.org/wiki/Feng_Shui/Substitute_Star), retrieved 2026-12-03, CC BY-SA 4.0. Each chart: palaces SE,S,SW,E,C,W,NE,N,NW as 'mountain base water'. 'edges': the mountain edges (3° at the lower 'pre' or upper 'post' side) where the table uses replacement stars.",
 "original": {
 "1/E1": "299 754 972 181 318 536 645 863 427",
 "1/E2": "497 853 675 586 318 131 942 764 229",
@@ -435,5 +435,39 @@
 "9/NE1": "789 245 967 878 691 423 334 156 512",
 "9/NE2": "583 147 365 474 692 829 938 256 711",
 "9/NE3": "583 147 365 474 692 829 938 256 711"
-}
+},
+"edges": [
+"E1_post",
+"E1_pre",
+"E2_pre",
+"E3_post",
+"N1_post",
+"N1_pre",
+"N2_pre",
+"N3_post",
+"NE1_post",
+"NE1_pre",
+"NE2_pre",
+"NE3_post",
+"NW1_post",
+"NW1_pre",
+"NW2_pre",
+"NW3_post",
+"S1_post",
+"S1_pre",
+"S2_pre",
+"S3_post",
+"SE1_post",
+"SE1_pre",
+"SE2_pre",
+"SE3_post",
+"SW1_post",
+"SW1_pre",
+"SW2_pre",
+"SW3_post",
+"W1_post",
+"W1_pre",
+"W2_pre",
+"W3_post"
+]
 }

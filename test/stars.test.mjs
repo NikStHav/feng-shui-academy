@@ -122,17 +122,19 @@ test('Period 9, facing S2 (worked example)', () => {
 // Worked by hand: Period 8 facing Wu at 185° (5° off centre → replacement stars).
 // Mountain: 4 → Xun → replacement 6, still forward. Water: 3 → Mao → replacement 2, still backward.
 test('replacement stars', () => {
-  const plain = natalChart({ period: 8, facing: 185, replacement: 'never' });
+  const plain = natalChart({ period: 8, facing: 175, replacement: 'never' });
   assert.equal(plain.replaced, false);
   assert.equal(plain.palaces.C.mountain, 4);
-  const r = natalChart({ period: 8, facing: 185 });
+  const r = natalChart({ period: 8, facing: 175 }); // S2 leaning towards S1 (丙, yang): replacement stars
   assert.equal(r.replaced, true);
   assert.deepEqual(r.mountainCentre, { star: 6, forward: true, from: 4 });
   assert.deepEqual(r.waterCentre, { star: 2, forward: false, from: 3 });
   assert.equal(r.replacementDiffers, true);
+  // S2 leaning towards S3 (丁, yin like 午, same palace): the ordinary chart
+  assert.equal(natalChart({ period: 8, facing: 185 }).replaced, false);
   // within 4.5° of the centre: no replacement
-  assert.equal(natalChart({ period: 8, facing: 184 }).replaced, false);
-  assert.equal(natalChart({ period: 8, facing: 184, replacementFrom: 3 }).replaced, true);
+  assert.equal(natalChart({ period: 8, facing: 176 }).replaced, false);
+  assert.equal(natalChart({ period: 8, facing: 176, replacementFrom: 3 }).replaced, true);
   assert.equal(natalChart({ period: 8, facing: 180, replacement: 'always' }).replaced, true);
 });
 

@@ -82,8 +82,7 @@ export default {
   'Replacement stars (替卦)': 'Ersatzsterne (替卦)',
   'When the facing is off centre': 'Wenn die Ausrichtung außermittig ist',
   'Never': 'Nie',
-  'Schools differ here. With the first setting the app uses replacement stars when the facing is more than 4.5° from the centre of its mountain.':
-    'Hier unterscheiden sich die Schulen. Mit der ersten Einstellung verwendet die App Ersatzsterne, wenn die Ausrichtung mehr als 4,5° von der Mitte ihres Berges entfernt liegt.',
+  'Schools differ here. With the first setting the app uses replacement stars when the facing is within 3° of an edge of its mountain where the table uses them.': 'Hier unterscheiden sich die Schulen. Mit der ersten Einstellung nutzt die App Ersatzsterne, wenn die Ausrichtung innerhalb von 3° an einem Rand ihres Berges liegt, an dem die Tabelle sie verwendet.',
   'Show the chart': 'Karte anzeigen',
   'Delete this home': 'Diese Wohnung löschen',
   'Facing {f} ({d}), sitting {s}': 'Front {f} ({d}), Sitz {s}',

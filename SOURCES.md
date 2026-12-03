@@ -28,8 +28,8 @@ so. Nothing in this file has been checked page by page yet. The column "Checked"
 | 24 mountains of 15°, N1 Ren from 337.5° | QN, SHEN, SKIN | yes || WB table, all 216 charts match |
 | Yin/yang of the mountains: cardinal palaces + − −, corner palaces − + + | QN, SHEN | yes || WB table, all 216 charts match |
 | Natal chart: period star of the sitting/facing palace to the centre, direction from the mountain at the same position in that star's home palace; 5 takes the mountain's own | SHEN, SKIN | yes, worked examples || WB table, all 216 charts match |
-| Replacement stars table (子癸甲申→1; 壬卯乙未坤→2; 乾亥辰巽巳戌→6; 酉辛丑艮丙→7; 寅午庚丁→9) | SHEN, SKIN | yes || WB table: 168 of 216 match; the 48 others are the 5 (below) |
-| Replacement stars from 4.5° off the mountain centre | SKIN; **schools differ** | yes | – |
+| Replacement stars table (子癸甲申→1; 壬卯乙未坤→2; 乾亥辰巽巳戌→6; 酉辛丑艮丙→7; 寅午庚丁→9) | SHEN, SKIN | yes || WB table, all 216 charts match (the 5 stays the 5) |
+| Replacement stars within 3° of an edge, only towards the other yin/yang or across a palace line; the 5 stays the 5 | WB; **schools differ** | yes | WB edge list, all 48 edges match |
 | Void lines within 1.5° of a mountain/palace line | SKIN; **schools differ** | yes | – |
 | Formations: wang shan wang shui, shang shan xia shui, double sitting/facing, combination of ten, pearl string, parent string, Fu Yin, Fan Yin | SHEN, SKIN | yes | – |
 | Periods of 20 years, Period 1 from 1864, Period 9 2024–2043 | SHEN, SKIN; **a few lineages differ** | yes | – |
@@ -43,11 +43,12 @@ table of all 432 charts (9 periods × 24 facings, without and with replacement s
 `test/fixtures/wikibooks-charts.json`).
 
 - All 216 charts **without** replacement stars match.
-- Of the 216 **with** replacement stars, 168 match. The 48 others are exactly the charts where the star to be
-  replaced is the **5**: the table keeps the 5 (flying by the mountain's own yin or yang), the app gives it the
-  mountain's replacement star. A school difference – to be decided, see below.
+- Of the 216 **with** replacement stars, 168 matched at first. The 48 others were exactly the charts where the star
+  to be replaced is the **5**: the table keeps the 5 (flying by the mountain's own yin or yang).
 - The WB table also uses replacement stars only on **some edges** of a mountain: towards a neighbour of the other
-  yin/yang, or across a palace line (e.g. S2 only towards S1, not towards S3). The app uses them at both edges.
+  yin/yang, or across a palace line (e.g. S2 only towards S1, not towards S3).
+- **Decided (3 December 2026): the app follows the table on both points.** Since then all 432 charts and all 48
+  edges match.
 
 ## Texts (`www/js/content/`)
 
@@ -84,10 +85,10 @@ up. Changing a choice means changing the page, the lesson and, where there is on
 | The period of a home | the year the building was finished | – (planned: "period from another year") | 8, 10 |
 | The periods | 20-year count | – | 8 |
 | When the year begins | Li Chun; months at the Jie terms | – | 14 |
-| Replacement stars | from 4.5° off centre | per home: on / never | 11, 13 |
+| Replacement stars | within 3° of an edge where WB uses them | per home: on / never | 11 |
 | Void lines | 1.5° | – | 5 |
-| Replacement of the 5 | the mountain's replacement star (WB keeps the 5) – **open** | – | 11, 13 |
-| Which edges get replacement stars | both edges (WB: only towards the other yin/yang or across a palace line) – **open** | – | 11, 13 |
+| Replacement of the 5 | the 5 stays the 5, as in WB | – | 11 |
+| Which edges get replacement stars | only towards the other yin/yang or across a palace line, as in WB | – | 11 |
 
 ## Factual errors that were reported
 

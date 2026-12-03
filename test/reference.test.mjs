@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { natalChart, MOUNTAIN_BY_CODE } from '../www/js/stars.js';
+import { natalChart, MOUNTAIN_BY_CODE, MOUNTAINS } from '../www/js/stars.js';
 
 const REF = JSON.parse(readFileSync(new URL('./fixtures/wikibooks-charts.json', import.meta.url), 'utf8'));
 const ORDER = ['SE', 'S', 'SW', 'E', 'C', 'W', 'NE', 'N', 'NW'];
@@ -14,18 +14,17 @@ test('all 216 charts without replacement stars match the published table', () =>
   for (const [key, want] of Object.entries(REF.original)) assert.equal(asText(chart(key, 'never')), want, key);
 });
 
-// Where the star to be replaced is the 5, the table keeps the 5 (flying by the mountain's own yin or yang); the app
-// gives it the mountain's replacement star. Schools differ on this point: see SOURCES.md. All other replacement
-// charts must match.
-test('replacement-star charts match the published table, except where the replaced star is the 5', () => {
-  let same = 0, five = 0;
-  for (const [key, want] of Object.entries(REF.substitute)) {
-    const c = chart(key, 'always');
-    const plain = chart(key, 'never');
-    const fiveReplaced = plain.palaces[plain.facing.palace].base === 5 || plain.palaces[plain.sitting.palace].base === 5;
-    if (asText(c) === want) same++;
-    else { five++; assert.ok(fiveReplaced, `${key}: differs although no 5 is replaced\n  table ${want}\n  app   ${asText(c)}`); }
+test('all 216 charts with replacement stars match the published table', () => {
+  for (const [key, want] of Object.entries(REF.substitute)) assert.equal(asText(chart(key, 'always')), want, key);
+});
+
+// The table's list of which edges use replacement stars (Wikibooks, Substitute Star): "pre" is the 3° at the lower
+// edge, "post" at the upper edge; the rest of each mountain uses the ordinary chart.
+test('replacement stars at the edges the table lists, and only there', () => {
+  const WITH = new Set(REF.edges);
+  for (const m of MOUNTAINS) for (const [side, deg] of [['pre', m.from + 1.5], ['post', m.from + 13.5]]) {
+    const r = natalChart({ period: 9, facing: deg }).replaced;
+    assert.equal(r, WITH.has(`${m.code}_${side}`), `${m.code}_${side}`);
   }
-  assert.equal(same + five, 216);
-  assert.equal(five, 48);
+  for (const m of MOUNTAINS) assert.equal(natalChart({ period: 9, facing: m.centre }).replaced, false, m.code);
 });

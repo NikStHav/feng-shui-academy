@@ -78,7 +78,8 @@ const T = {
     periodH: (p) => `Period ${p} (built ${PERIODS[p]})`,
     legend: '<span class="m">green</span>: mountain star · <span class="wa">blue</span>: water star · large: period star · gold border: the facing palace. Facing at the top.',
     standsOut: 'What stands out',
-    replNote: (p) => `If the facing is within 3° of the edge of the mountain, the app uses replacement stars (替卦), and for this facing in Period ${p} they change the chart. Enter your exact degrees in the app to see it.`,
+    replNote: (p, edges) => `Within 3° of ${edges}, the app uses replacement stars (替卦), and in Period ${p} they change the chart. Enter your exact degrees in the app to see it.`,
+    replEdge: (a, b) => (a && b ? `either edge (${a.deg} and ${b.deg})` : `the edge at ${(a || b).deg} (towards ${(a || b).name})`),
     replSame: (p) => `Replacement stars (替卦) don't change this chart in Period ${p}.`,
     facingCta: 'Your own home', facingCtaText: 'Enter your exact facing in degrees and the building year: the app shows the chart, this year\'s stars on top, and warns you near the lines between mountains.',
     allFacings: 'All 24 facing directions', older: 'Built before 1984? The app draws the chart for any period.',
@@ -121,7 +122,8 @@ const T = {
     periodH: (p) => `Periode ${p} (gebaut ${PERIODS[p]})`,
     legend: '<span class="m">grün</span>: Bergstern · <span class="wa">blau</span>: Wasserstern · groß: Periodenstern · goldener Rand: der Frontpalast. Front oben.',
     standsOut: 'Was auffällt',
-    replNote: (p) => `Liegt die Ausrichtung innerhalb von 3° am Rand des Berges, verwendet die App Ersatzsterne (替卦), und für diese Front in Periode ${p} ändern sie die Karte. Geben Sie Ihre genauen Grad in der App ein, um sie zu sehen.`,
+    replNote: (p, edges) => `Innerhalb von 3° ${edges} verwendet die App Ersatzsterne (替卦), und in Periode ${p} ändern sie die Karte. Geben Sie Ihre genauen Grad in der App ein, um sie zu sehen.`,
+    replEdge: (a, b) => (a && b ? `an beiden Rändern (${a.deg} und ${b.deg})` : `am Rand bei ${(a || b).deg} (zu ${(a || b).name} hin)`),
     replSame: (p) => `Ersatzsterne (替卦) ändern diese Karte in Periode ${p} nicht.`,
     facingCta: 'Ihre eigene Wohnung', facingCtaText: 'Geben Sie Ihre genaue Ausrichtung in Grad und das Baujahr ein: Die App zeigt die Karte, darüber die Sterne dieses Jahres, und warnt Sie nahe den Linien zwischen den Bergen.',
     allFacings: 'Alle 24 Ausrichtungen', older: 'Vor 1984 gebaut? Die App zeichnet die Karte für jede Periode.',
@@ -239,10 +241,14 @@ function facingPage(m, i, l) {
   const prev = MOUNTAINS[(i + 23) % 24], next = MOUNTAINS[(i + 1) % 24];
   const section = (P) => {
     const c = natalChart({ period: P, facing: m.key });
-    const r = natalChart({ period: P, facing: m.from + 1 });
+    // replacement stars apply at one or both edges (the table's rule); the chart is the same at either edge
+    const lo = natalChart({ period: P, facing: m.from + 1.5 }), hi = natalChart({ period: P, facing: m.from + 13.5 });
+    const r = lo.replaced ? lo : hi;
+    const edge = (on, d, n) => (on ? { deg: deg(d, l), name: `${dir(n.palace, l)} ${n.sub}` } : null);
+    const edges = t.replEdge(edge(lo.replaced, m.from, prev), edge(hi.replaced, m.to || 360, next));
     return `<h2>${esc(t.periodH(P))}</h2>${natalGrid(c, l)}<p class="legend">${t.legend}</p>
 <h3>${esc(t.standsOut)}</h3>${c.formations.map((f) => `<p><b>${esc(FORMATIONS[f][l].title)}</b> – ${esc(FORMATIONS[f][l].text)}</p>`).join('')}
-<p class="small">${esc(r.replacementDiffers ? t.replNote(P) : t.replSame(P))}</p>`;
+<p class="small">${esc(r.replacementDiffers ? t.replNote(P, edges) : t.replSame(P))}</p>`;
   };
   page({ l, path: `${t.facings}${slug(m, l)}/`, alt: `${T[l === 'en' ? 'de' : 'en'].facings}${slug(m, l === 'en' ? 'de' : 'en')}/`, title: t.facingTitle(m), desc: t.facingDesc(m), body: `
 <article class="art"><p class="crumbs"><a href="${t.home}">${t.brand}</a> › <a href="${t.facings}">${esc(t.allFacings)}</a></p>

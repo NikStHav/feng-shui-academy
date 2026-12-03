@@ -48,6 +48,6 @@ export const WARNINGS = {
     en: 'The facing is close to the line between two mountains (小空亡). Measure again: a few degrees can change the chart.',
     de: 'Die Ausrichtung liegt nahe der Linie zwischen zwei Bergen (小空亡). Messen Sie noch einmal: Wenige Grad können die Karte ändern.' },
   replaced: {
-    en: 'The facing is more than 4.5° from the centre of its mountain, so the chart uses replacement stars (替卦). Not every school does this; you can turn it off when you edit the home.',
-    de: 'Die Ausrichtung liegt mehr als 4,5° von der Mitte ihres Berges entfernt, daher nutzt die Karte Ersatzsterne (替卦). Nicht jede Schule tut das; Sie können es beim Bearbeiten der Wohnung ausschalten.' },
+    en: 'The facing is within 3° of the edge of its mountain, on a side where the tradition uses replacement stars (替卦), so the chart uses them. Not every school does this; you can turn it off when you edit the home.',
+    de: 'Die Ausrichtung liegt innerhalb von 3° am Rand ihres Berges, auf einer Seite, an der die Tradition Ersatzsterne (替卦) verwendet, daher nutzt die Karte sie. Nicht jede Schule tut das; Sie können es beim Bearbeiten der Wohnung ausschalten.' },
 };
