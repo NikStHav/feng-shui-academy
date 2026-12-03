@@ -191,9 +191,11 @@ Academy and I Ching Academy (`CONTENT_REVIEW.md` in each repository).
 3. **Disagreements are shown, not hidden.** Replacement stars, the period of a renovated house, how to measure the
    facing direction, and the remedies: the lesson gives the main views and says which one the app uses. A reader can't
    catch a "mistake" that is really a difference between schools.
-4. **The public is the proofreader.** Every lesson and every reading has a **"Report an error"** link (an email with
-   the lesson or palace filled in, like the support link in the other apps). The free web launch in January works as
-   a public test before the store release; reports are collected in `docs/errata.md` and answered in the next version.
+4. **Say which school, up front.** An "About the sources" page names the school, the sources and that other
+   lineages differ, so a practitioner of another lineage sees why the app says what it says. There is **no "Report an
+   error" link** and no call for corrections. Emails to the support address are acted on only for factual errors
+   (typo, wrong character, a chart that differs from the published table); everything else gets a standard reply
+   (text in `CONTENT_REVIEW.md` of BaZi and I Ching Academy).
 
 Also:
 
@@ -216,8 +218,8 @@ nine weeks away, too short for the full app in both stores with review. So two r
 |---|---|---|
 | 0. Decisions | name and domain, school choices, bundle ID; `SOURCES.md` started | this week |
 | 1. Engine | `stars.js` + tests against the published reference table (72 charts, replacement charts, annual, monthly), `compass.js` tested on one Android phone and one iPhone | mid-December |
-| 2. Web launch | site + web app: This year, My home (free part), lessons 1–6, year pages 2027, the 48 facing pages; EN + DE; "Report an error" on every lesson | **before 10 January 2027** – gives search engines time before the peak |
-| 3. Full app | lessons 7–16, reading, Eight Mansions, monthly stars, floor plan, Premium; fix what the web launch reports brought in; source list complete for every lesson | February–March |
+| 2. Web launch | site + web app: This year, My home (free part), lessons 1–6, year pages 2027, the 48 facing pages; EN + DE; "About the sources" page | **before 10 January 2027** – gives search engines time before the peak |
+| 3. Full app | lessons 7–16, reading, Eight Mansions, monthly stars, floor plan, Premium; source list complete for every lesson; wording check list passed | February–March |
 | 4. Stores | Play Store and App Store with Premium, store listings DE/EN, screenshots, cross-links in BaZi and I Ching | March–April 2027 |
 | 5. After launch | Spanish, price step to €7.99 after ~20 ratings, advanced lessons if asked for | from May |
 
@@ -231,8 +233,8 @@ If the web launch before Li Chun is too much, drop phase 2 to "year pages + This
 | Phone compass is wrong near metal, in steel-frame buildings or with magnetic cases | averaging, jump warning, manual degrees, "measure outside, 2–3 m from the door, three times" |
 | Users don't know the build year / period | "not sure" helper: last major renovation, moving-in year as a fallback, and show both possible charts |
 | Overlap with I Ching's paid feng shui module | Feng Shui Academy centres on Flying Stars; I Ching's module stays and links to it |
-| No external proofreader: a wrong rule or meaning goes unnoticed | engine tested against a published table; two sources per claim in `SOURCES.md`; disputed points shown as such; "Report an error" everywhere; web launch as public test |
-| Few error reports come in | ask in the welcome flow and on the website; post the free web app where people learn feng shui and invite corrections |
+| No external proofreader: a wrong rule or meaning goes unnoticed | engine tested against a published table; two sources per claim in `SOURCES.md`; disputed points shown as such; the school named on an "About the sources" page |
+| Emails from practitioners of other lineages | no error link, no call for corrections; the school is named up front; standard reply; only factual errors are fixed |
 | App Store review sees it as "fortune telling" | Education category, course framing, no predictions, same wording that got BaZi/I Ching through |
 
 ## 12. Decisions for you
