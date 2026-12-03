@@ -1,0 +1,12 @@
+{
+  "name": "Feng Shui Academy",
+  "short_name": "Feng Shui",
+  "description": "Learn Flying Stars feng shui for your own home: the annual stars, your home's chart, step by step.",
+  "start_url": "./index.html#/year",
+  "display": "standalone",
+  "background_color": "#f8f3ec",
+  "theme_color": "#7b2f28",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -16,11 +16,16 @@ Plain JavaScript ES modules, no build step, the same stack as the other two Acad
 www/js/stars.js    Flying Stars engine: 24 mountains, periods, natal charts (mountain and water stars, replacement
                    stars, void lines), formations, annual and monthly stars, Tai Sui, Year Breaker, Three Killings
 www/js/astro.js    solar longitude and Li Chun (from I Ching Academy / BaZi Academy)
-test/              node:test unit tests
+www/js/app.js      screens and router ("This year" is done; Learn, My home and Quiz say what is coming)
+www/js/content/    texts for the screens, in English and German
+www/js/i18n.js     German and English, following the phone (switch with the button in the header)
+test/              node:test unit tests, translation checks and a browser smoke test
 ```
 
 ```bash
-npm test
+npm test             # engine and translation tests
+npm run smoke        # opens every screen in English and German in a phone-sized browser (needs Playwright)
+npm run serve        # open http://localhost:8080 in a browser
 ```
 
 The school and the options the engine offers (replacement stars, void lines, the year starting at Li Chun) are
