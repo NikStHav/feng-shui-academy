@@ -20,6 +20,10 @@ import DE from '../www/js/i18n/de-ui.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(root, process.argv[2] || 'dist/site');
 const label = process.argv[3] || 'local';
+// The path the site is served under: '' on fengshuiacademy.app, '/feng-shui-academy' on the github.io address
+// (the website workflow passes what GitHub Pages reports). Links in the pages are written from the root and get it
+// put in front.
+const base = (process.env.SITE_BASE || '').replace(/\/+$/, '');
 export const SITE = 'https://fengshuiacademy.app';
 const DAY = 86400000;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -302,7 +306,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin || !new URL(r.url).pathname.startsWith('/app/')) return;
+  if (r.method !== 'GET' || !r.url.startsWith(self.registration.scope)) return;
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
     return res;
@@ -331,6 +335,12 @@ export function build() {
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   fs.writeFileSync(path.join(out, 'CNAME'), 'fengshuiacademy.app\n');
+  if (base) (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (p !== path.join(out, 'app')) walk(p); } else if (p.endsWith('.html')) fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/\b(href|src)="\/(?!\/)/g, `$1="${base}/`));
+    }
+  })(out);
   return { pages: pages.length, appFiles };
 }
 

@@ -55,3 +55,14 @@ test('hreflang pairs point at each other', () => {
   assert.match(en, /hreflang="de" href="https:\/\/fengshuiacademy\.app\/de\/fliegende-sterne\/osten-1\/"/);
   assert.match(de, /hreflang="en" href="https:\/\/fengshuiacademy\.app\/flying-stars\/east-1\/"/);
 });
+
+test('under a sub-path (the github.io address) the links get the path in front', () => {
+  const sub = fs.mkdtempSync(path.join(os.tmpdir(), 'fsa-sub-'));
+  execFileSync(process.execPath, ['tools/build-site.mjs', sub, 'test'], { env: { ...process.env, SITE_BASE: '/feng-shui-academy' } });
+  const s = fs.readFileSync(path.join(sub, 'index.html'), 'utf8');
+  assert.match(s, /href="\/feng-shui-academy\/site\.css"/);
+  assert.match(s, /href="\/feng-shui-academy\/app\/"/);
+  assert.doesNotMatch(s, /href="\/(?!feng-shui-academy|\/)/);
+  assert.match(s, /rel="canonical" href="https:\/\/fengshuiacademy\.app\/"/);
+  assert.match(fs.readFileSync(path.join(sub, 'impressum.html'), 'utf8'), /href="\/feng-shui-academy\//);
+});
