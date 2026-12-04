@@ -155,6 +155,7 @@ ${alt ? `<link rel="alternate" hreflang="${l}" href="${SITE}${p}">\n<link rel="a
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#7b2f28">
 <link rel="icon" href="/img/icon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>

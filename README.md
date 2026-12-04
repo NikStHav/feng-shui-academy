@@ -32,6 +32,7 @@ www/js/i18n.js     English, German and Spanish, following the phone (switch with
 docs/              legal pages and the website's stylesheet
 tools/build-site.mjs  builds the website: landing, year and facing pages, /app/ with an offline cache
 android/, ios/     the Capacitor 8 projects (app ID app.fengshuiacademy)
+resources/         the app icon and splash screen (SVG sources and the PNGs made from them)
 test/              node:test unit tests, translation checks and a browser smoke test
 ```
 
@@ -40,6 +41,7 @@ npm test             # engine and translation tests
 npm run smoke        # opens every screen in English, German and Spanish in a phone-sized browser (needs Playwright)
 npm run serve        # open http://localhost:8080 in a browser
 node tools/build-site.mjs   # the website, in dist/site (deployed by the Website workflow to GitHub Pages)
+node tools/render-icons.cjs && npm run assets   # after changing the icon SVGs: all icon and splash sizes
 npm run build:apk    # Android debug APK (needs the Android SDK); build:aab for the signed release bundle
 ```
 
