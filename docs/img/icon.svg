@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <!-- Feng Shui Academy icon: a luopan ring (24 mountains, the pointer at the facing) around 風水. The characters are
      outlines from Noto Serif TC Bold (SIL Open Font License), so the icon looks the same without the font. -->
-<rect width="512" height="512" rx="96" fill="#7b2f28"/>
+<rect width="512" height="512" rx="96" fill="#4a2545"/>
   <g fill="none" stroke="#e9c46a">
     <circle cx="256" cy="256" r="212" stroke-width="8"/>
     <circle cx="256" cy="256" r="184" stroke-width="4"/>

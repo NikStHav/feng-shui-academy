@@ -5,7 +5,7 @@
   "start_url": "./index.html#/year",
   "display": "standalone",
   "background_color": "#f8f3ec",
-  "theme_color": "#7b2f28",
+  "theme_color": "#4a2545",
   "icons": [
     {
       "src": "img/icon.svg",

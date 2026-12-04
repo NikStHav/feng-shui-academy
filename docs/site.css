@@ -1,6 +1,6 @@
 /* Feng Shui Academy website (landing and content pages). Colours match the app; light and dark mode. */
-:root { --bg: #faf6ef; --surface: #fff; --surface-2: #f3ece0; --text: #2b2420; --muted: #6f655c; --line: #e4d9c8; --accent: #7b2f28; --gold: #c9962b; }
-@media (prefers-color-scheme: dark) { :root { --bg: #17130f; --surface: #221c17; --surface-2: #2c251e; --text: #efe7dc; --muted: #a99d90; --line: #3a3128; --accent: #eea08f; --gold: #d9a441; } }
+:root { --bg: #faf6ef; --surface: #fff; --surface-2: #f3ece0; --text: #2b2420; --muted: #6f655c; --line: #e4d9c8; --accent: #4a2545; --gold: #c9962b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141015; --surface: #1d171d; --surface-2: #272027; --text: #ece6ea; --muted: #a89ea6; --line: #372d36; --accent: #d7a8cf; --gold: #d9a441; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }

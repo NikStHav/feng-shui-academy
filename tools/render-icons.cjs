@@ -20,8 +20,8 @@ const sized = (svg, px) => svg.replace('<svg ', `<svg width="${px}" height="${px
   await shot('icon-only.png', 1024, 1024, page(1024, 1024, sized(icon, 1024)));
   await shot('play-icon-512.png', 512, 512, page(512, 512, sized(icon, 512)));
   await shot('icon-foreground.png', 1024, 1024, page(1024, 1024, sized(fg, 1024)), true);
-  await shot('icon-background.png', 1024, 1024, page(1024, 1024, '', '#7b2f28'));
+  await shot('icon-background.png', 1024, 1024, page(1024, 1024, '', '#4a2545'));
   await shot('splash.png', 2732, 2732, page(2732, 2732, sized(rounded, 600), '#f8f3ec'));
-  await shot('splash-dark.png', 2732, 2732, page(2732, 2732, sized(rounded, 600), '#1f1a17'));
+  await shot('splash-dark.png', 2732, 2732, page(2732, 2732, sized(rounded, 600), '#1a1419'));
   await b.close();
 })();
