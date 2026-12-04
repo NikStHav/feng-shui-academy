@@ -21,12 +21,32 @@ if (shots) await mkdir(new URL('./out/', import.meta.url), { recursive: true });
 const browser = await chromium.launch();
 let failed = false;
 for (const locale of ['en-GB', 'de-DE']) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale, deviceScaleFactor: 1 });
   const errors = [];
+  // Without Premium: lessons 7–16 show the paywall and the Premium screen offers the purchase.
+  {
+    const free = await browser.newPage({ viewport: { width: 390, height: 844 }, locale, deviceScaleFactor: 1 });
+    free.on('pageerror', (e) => errors.push(e.message));
+    await free.goto(`${base}#/lesson/mansions`);
+    await free.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
+    if (!(await free.locator('.paywall a[href="#/premium"]').count())) errors.push('free: lesson 7 is not locked');
+    if (await free.locator('.lq').count()) errors.push('free: lesson 7 shows its quiz');
+    await free.goto(`${base}#/premium`);
+    await free.waitForSelector('#buy');
+    if (!(await free.locator('#restore').count())) errors.push('free: no restore button');
+    free.once('dialog', (d) => d.accept());
+    await free.click('#buy');
+    await free.waitForFunction(() => localStorage.getItem('fsa.premium') === 'true', null, { timeout: 3000 }).catch(() => errors.push('free: simulated purchase did not unlock'));
+    const missing = await free.evaluate(() => [...(window.__i18nMissing || [])]);
+    if (missing.length) errors.push(`free: missing ${locale}: ${missing.join(' | ')}`);
+    await free.close();
+  }
+  // From here on with Premium (as after the purchase): all 16 lessons open.
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale, deviceScaleFactor: 1 });
+  await page.addInitScript(() => localStorage.setItem('fsa.premium', 'true'));
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const LESSON_IDS = ['what', 'elements', 'bagua', 'loshu', 'compass', 'form', 'mansions', 'periods', 'stars', 'chart1', 'chart2', 'combos', 'special', 'time', 'remedies', 'reading'];
-  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/sources', '#/home']) {
+  for (const hash of ['#/year', '#/year/2027', '#/year/2027/3', '#/learn', ...LESSON_IDS.map((id) => `#/lesson/${id}`), '#/quiz', '#/compass', '#/sources', '#/premium', '#/home']) {
     await page.goto(`${base}${hash}`);
     await page.waitForFunction(() => window.__fsStarted === true, null, { timeout: 5000 });
     await page.waitForTimeout(100);

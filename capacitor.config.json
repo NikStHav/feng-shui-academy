@@ -1,0 +1,14 @@
+{
+  "appId": "app.fengshuiacademy",
+  "appName": "Feng Shui Academy",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f8f3ec"
+  },
+  "ios": {
+    "scrollEnabled": false,
+    "backgroundColor": "#f8f3ec",
+    "contentInset": "never"
+  }
+}

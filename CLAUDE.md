@@ -25,7 +25,7 @@ This section is copied from Nik's knowledge base (an Obsidian vault on his PC, w
 | NSH Holding GmbH | Nik's company: admin, register, accounts, expenses | GmbH | (no repo) |
 | BaZi Academy | Offline app (Android, iPhone) to learn Chinese astrology (BaZi / Four Pillars). Free plus one-time Premium | GmbH | NikStHav/bazi-academy |
 | I Ching Academy | Offline app to learn the I Ching; sister app of BaZi Academy | GmbH | NikStHav/iching-academy |
-| Feng Shui Academy | Third Academy app, Flying Stars feng shui; in planning (Dec 2026) | GmbH | NikStHav/feng-shui-academy |
+| Feng Shui Academy | Third Academy app, Flying Stars feng shui; web app live at fengshuiacademy.app, phone apps in progress (Dec 2026) | GmbH | NikStHav/feng-shui-academy |
 | Myong Qigong | Guided qigong practice app (Android, iPhone, web) and the site myongqigong.de | GmbH | NikStHav/myong-qigong |
 | monkeyfistdoor.de | Nik's personal website for his martial arts and qigong teaching | Nik personally | NikStHav/monkeyfistdoor.de |
 

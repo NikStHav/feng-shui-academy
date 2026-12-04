@@ -9,7 +9,9 @@ import { FORMATIONS, WARNINGS } from './content/home.js';
 import { LESSONS } from './content/lessons.js';
 import { SCHOOL, SOURCES, CHOICES, citeOf } from './content/sources.js';
 import { renderDiagrams } from './diagrams.js';
-import { WEB_BUILD } from './build-flags.js';
+import { WEB_BUILD, BUILD } from './build-flags.js';
+import * as premium from './premium.js';
+import { plugin } from './cap.js';
 import { dialSvg, crossSvg, unwrap } from './luopan.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -507,9 +509,10 @@ const PROGRESS_KEY = 'fsa.progress';
 const progress = (() => { try { return { done: {}, ...JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') }; } catch { return { done: {} }; } })();
 const saveProgress = () => { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* ignore */ } };
 const TOTAL_LESSONS = LESSONS.length;
-// Lessons 7–16 are part of the one-time purchase of the phone apps. The web version shows them as a preview; the
-// purchase itself comes with the phone apps (PLAN.md §3) – until then the app builds have them open.
-const lessonOpen = (l) => !l.premium || !WEB_BUILD;
+// Lessons 7–16 are part of the one-time Premium purchase in the phone apps (PLAN.md §3, premium.js). The web version
+// shows them as a preview and points to the apps.
+const lessonOpen = (l) => premium.lessonOpen(l);
+const fullSub = () => (WEB_BUILD ? t('Lessons 7–16 · in the app') : premium.isPremium() ? t('Lessons 7–16') : t('Lessons 7–16 · Premium ✦'));
 
 function renderLearn() {
   setTitle(t('Learn'));
@@ -520,7 +523,8 @@ function renderLearn() {
       <div style="font-size:20px;font-weight:600">${t('Flying Stars, step by step')}</div>
       <p class="small">${t('{d} of {n} lessons done', { d: done, n: TOTAL_LESSONS })}</p>
       <div class="progress"><i style="width:${Math.round(done / TOTAL_LESSONS * 100)}%"></i></div></div>
-    ${[[t('Foundations'), t('Lessons 1–6'), LESSONS.filter((l) => !l.premium)], [t('The full course'), WEB_BUILD ? t('Lessons 7–16 · in the app') : t('Lessons 7–16'), LESSONS.filter((l) => l.premium)]].map(([h, sub, list]) => `
+    ${WEB_BUILD || premium.isPremium() ? '' : `<a class="card premium-banner" href="#/premium"><span class="pb-icon">✦</span><span><b>${t('Premium')}</b> · ${t('unlock the full course, lessons 7–16')}</span><span class="pb-go">›</span></a>`}
+    ${[[t('Foundations'), t('Lessons 1–6'), LESSONS.filter((l) => !l.premium)], [t('The full course'), fullSub(), LESSONS.filter((l) => l.premium)]].map(([h, sub, list]) => `
     <div class="lvl-head"><h3>${h}</h3><span class="small muted">${sub}</span></div>
     <div class="list">${list.map((l) => { const x = pick(l); return `
       <a class="card lesson-item${progress.done[l.id] ? ' done' : ''}${next === l ? ' here' : ''}${lessonOpen(l) ? '' : ' locked'}" href="#/lesson/${l.id}">
@@ -551,8 +555,11 @@ function renderLesson(id) {
   if (!lessonOpen(l)) {
     view.innerHTML = `<div class="lesson-body"><div class="lvl">${t('Lesson {n}', { n: l.n })} · <span class="zh">${l.zh}</span></div><h2>${esc(x.title)}</h2>
       <p>${esc(x.summary)}.</p>${x.body.split('</p>')[0]}</p></div>
-      <div class="card hero"><p style="margin-top:0"><b>${t('Lessons 7–16 are part of the full course in the iPhone and Android app (spring 2027).')}</b></p>
-      <p class="small" style="margin-bottom:0">${t('A one-time purchase, no subscription. Everything you have done here stays on your device.')}</p></div>
+      ${WEB_BUILD ? `<div class="card hero"><p style="margin-top:0"><b>${t('Lessons 7–16 are part of the full course in the iPhone and Android app (spring 2027).')}</b></p>
+      <p class="small" style="margin-bottom:0">${t('A one-time purchase, no subscription. Everything you have done here stays on your device.')}</p></div>`
+      : `<div class="card paywall"><div class="pw-icon">✦</div><p><b>${t('Lessons 7–16 are part of the full course (Premium).')}</b></p>
+      <p class="small">${t('A one-time purchase, no subscription.')}</p>
+      <a class="btn block" href="#/premium">✦ ${t('See Premium')}</a></div>`}
       <div class="row"><a class="btn secondary" href="#/learn">‹ ${t('All lessons')}</a></div>`;
     return;
   }
@@ -598,12 +605,12 @@ function renderQuiz() {
   const all = LESSONS.filter(lessonOpen).flatMap((l) => pick(l).quiz.map((q) => ({ ...q, lesson: l })));
   const q = all[Math.floor(Math.random() * all.length)];
   view.innerHTML = `
-    <div class="q-head"><span>${WEB_BUILD ? t('Practice: questions from lessons 1–6') : t('Practice: questions from all lessons')}</span><span>${quizScore.right} / ${quizScore.total}</span></div>
+    <div class="q-head"><span>${premium.isPremium() ? t('Practice: questions from all lessons') : t('Practice: questions from lessons 1–6')}</span><span>${quizScore.right} / ${quizScore.total}</span></div>
     <div class="card" id="pq" style="margin-top:10px"><p class="lvl">${t('Lesson {n}', { n: q.lesson.n })}</p><p class="t">${esc(q.q)}</p>
       <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-o="${oi}">${esc(o)}</button>`).join('')}</div>
       <p class="q-explain small" hidden></p></div>
     <button class="btn block" type="button" id="pnext" hidden>${t('Next question')}</button>
-    ${WEB_BUILD ? `<p class="small muted center">${t('The quizzes of lessons 7–16 come with the full course in the app.')}</p>` : ''}`;
+    ${WEB_BUILD ? `<p class="small muted center">${t('The quizzes of lessons 7–16 come with the full course in the app.')}</p>` : premium.isPremium() ? '' : `<p class="small muted center">${t('The quizzes of lessons 7–16 come with Premium.')} <a href="#/premium">${t('See Premium')}</a></p>`}`;
   $('#pq').addEventListener('click', (e) => {
     const b = e.target.closest('[data-o]'); if (!b || b.disabled) return;
     const oi = Number(b.dataset.o);
@@ -614,6 +621,41 @@ function renderQuiz() {
     $('#pnext').hidden = false;
   });
   $('#pnext').addEventListener('click', renderQuiz);
+}
+
+// ---------- Premium ----------
+function renderPremium() {
+  setTitle(t('Premium'), true);
+  if (WEB_BUILD) {
+    view.innerHTML = `<div class="card hero"><div class="zh-year">✦</div><h2 style="margin:8px 0 4px">${t('Feng Shui Academy Premium')}</h2>
+      <p>${t('Lessons 7–16 are part of the full course in the iPhone and Android app (spring 2027).')}</p></div>`;
+    return;
+  }
+  const has = premium.isPremium();
+  view.innerHTML = `<div class="card hero"><div class="zh-year">✦</div><h2 style="margin:8px 0 4px">${t('Feng Shui Academy Premium')}</h2>
+      <p>${has ? t('Premium is active. Thank you for supporting the app!') : t('One purchase. The full course unlocked. Yours for good.')}</p></div>
+    <div class="card"><ul class="benefits">
+      <li><b>${t('The full course: lessons 7–16')}</b><span>${t('Eight Mansions and your Kua number, the periods, the nine stars, building a chart step by step, replacement stars, combinations, formations, annual and monthly stars, remedies, and how a reading is done')}</span></li>
+      <li><b>${t('All quizzes')}</b><span>${t('The questions of all 16 lessons, also in the practice quiz')}</span></li>
+      <li><b>${t('No ads, no subscription')}</b><span>${t('A one-time purchase; your data stays on your device')}</span></li></ul>
+      ${has ? `<a class="btn block" href="#/learn">${t('Continue learning')}</a>` : `<button class="btn block" type="button" id="buy">${t('Unlock for {price}', { price: premium.getPrice() })}</button>`}
+      <button class="btn secondary block" type="button" id="restore" style="margin-top:10px">${t('Restore purchase')}</button>
+      <p class="small muted" style="margin-bottom:0">${t('One-time payment through your {store} account. No subscription, nothing renews.', { store: t(premium.storeName) })}</p>
+      ${premium.isTestBuild ? `<p class="tip small" style="margin-bottom:0">${t('Test build {b}: Premium is unlocked for testing. Store versions use the real purchase.', { b: BUILD })}</p>` : ''}</div>`;
+  const b = $('#buy');
+  if (b) b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await premium.buy();
+    b.disabled = false;
+    if (r === 'purchased') { alert(t('Thank you! Premium is now unlocked.')); router(); }
+    else if (r === 'pending') alert(t('Your purchase is pending. Premium unlocks as soon as the payment is confirmed.'));
+    else if (r.startsWith('error:')) alert(t('The purchase could not be completed. Please try again later.'));
+  });
+  $('#restore').addEventListener('click', async () => {
+    const ok = await premium.restore();
+    alert(ok ? t('Premium restored.') : t('No earlier purchase found for this store account.'));
+    router();
+  });
 }
 
 // ---------- router ----------
@@ -629,6 +671,7 @@ const routes = {
   compass: () => renderCompass(),
   sources: () => renderSources(),
   quiz: () => renderQuiz(),
+  premium: () => renderPremium(),
 };
 
 function router() {
@@ -636,7 +679,7 @@ function router() {
   const cleanup = viewCleanup; viewCleanup = null; cleanup?.();
   const [, name = 'year', ...rest] = (location.hash || '#/year').split('/');
   const route = routes[name] ? name : 'year';
-  const tab = { lesson: 'learn', sources: 'learn' }[route] || route;
+  const tab = { lesson: 'learn', sources: 'learn', premium: 'learn' }[route] || route;
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   routes[route](rest.length ? decodeURIComponent(rest.join('/')) : undefined);
   if (WEB_BUILD) view.insertAdjacentHTML('beforeend', `<p class="web-foot small muted"><a href="../">fengshuiacademy.app</a> · <a href="../impressum.html">${t('Legal notice (Impressum)')}</a> · <a href="../${lang === 'de' ? 'datenschutz' : 'privacy'}.html">${t('Privacy')}</a></p>`);
@@ -657,4 +700,16 @@ langBtn.addEventListener('click', () => {
 window.addEventListener('hashchange', router);
 router();
 window.__fsStarted = true;
+premium.onChange(() => router());
+premium.init();
+
+// Android hardware back button (Capacitor): close the sheet, go back, or leave the app on a main screen.
+const CapApp = plugin('App');
+if (CapApp) {
+  Promise.resolve().then(() => CapApp.addListener('backButton', ({ canGoBack }) => {
+    if (!sheet.hidden) closeSheet();
+    else if (canGoBack && !['', '#', '#/', '#/year'].includes(location.hash)) history.back();
+    else CapApp.exitApp();
+  })).catch(() => {});
+}
 if (WEB_BUILD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
