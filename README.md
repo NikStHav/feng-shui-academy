@@ -59,6 +59,11 @@ Same setup as BaZi Academy. On every push, the workflows build:
 Premium: create the in-app product `fengshui_premium` (one-time, non-consumable) in Google Play Console and App Store
 Connect; launch price €4.99. In a browser the purchase is simulated; the website shows lessons 7–16 as "in the app".
 
+Publishing: `PLAY_STORE.md` and `APP_STORE.md` walk through the store setup step by step and hold the store texts in
+English, German and Spanish. The screenshots in `store-screenshots/<lang>/` (Android 1080×1920, iPhone 6.9" and 6.5")
+are made from the app itself with `node tools/store-screenshots.cjs store-screenshots`; the Google Play feature graphics
+`resources/feature-graphic*.png` with `node tools/render-icons.cjs`.
+
 The school and the options the engine offers (replacement stars, void lines, the year starting at Li Chun) are
 described at the top of `www/js/stars.js`. The tests check worked examples and the properties every correct chart
 must have, for all 24 facings in all 9 periods. `test/reference.test.mjs` compares all 432 charts with the published Wikibooks table.
