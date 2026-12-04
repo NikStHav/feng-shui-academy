@@ -45,3 +45,8 @@ export const AFFLICTIONS = {
     en: { title: 'Three Killings (San Sha)', text: 'A whole palace (three mountains). The traditional advice: sit facing it rather than with your back to it, and don\'t start renovation there.' },
     de: { title: 'Drei Tötungen (San Sha)', text: 'Ein ganzer Palast (drei Berge). Der traditionelle Rat: mit dem Gesicht zu dieser Richtung sitzen statt mit dem Rücken, und dort keine Renovierung beginnen.' } },
 };
+
+// Spanish (content/es/year.js)
+import { STARS_ES, AFFLICTIONS_ES } from './es/year.js';
+ANNUAL_STARS.forEach((s, i) => { if (s) s.es = STARS_ES[i]; });
+for (const k of Object.keys(AFFLICTIONS)) AFFLICTIONS[k].es = AFFLICTIONS_ES[k];

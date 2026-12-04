@@ -1,10 +1,13 @@
-// The course, lessons 1–6 (free; the web launch). Each lesson: { id, n, zh, en: {…}, de: {…} } with title, summary,
+// The course, lessons 1–6 (free; the web launch). Each lesson: { id, n, zh, en: {…}, de: {…}, es: {…} } with title, summary,
 // body (HTML; <div data-diagram="…"></div> is replaced by an interactive picture from diagrams.js) and a short quiz:
 // { q, opts, a (index of the right option), ex (explanation) }.
 // Written for the app in plain language, following the wording check list; sources go into SOURCES.md.
 // Lessons 7–16 are in lessons-full.js.
 
 import { FULL_LESSONS } from './lessons-full.js';
+import { LESSONS_ES_1 } from './es/lessons-1.js';
+import { LESSONS_ES_2 } from './es/lessons-2.js';
+import { LESSONS_ES_3 } from './es/lessons-3.js';
 
 const FOUNDATIONS = [
   { id: 'what', n: 1, zh: '風水',
@@ -226,6 +229,9 @@ const FOUNDATIONS = [
       ] } },
 ];
 
-/** Lessons 7–16, shown in the list until they are written. */
 /** All 16 lessons: 1–6 free, 7–16 (premium: true) the full course. */
 export const LESSONS = [...FOUNDATIONS, ...FULL_LESSONS];
+
+// Spanish (content/es/lessons-*.js)
+const ES = { ...LESSONS_ES_1, ...LESSONS_ES_2, ...LESSONS_ES_3 };
+for (const l of LESSONS) l.es = ES[l.id];

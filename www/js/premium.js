@@ -7,7 +7,7 @@ import { lang, t } from './i18n.js';
 
 export const PRODUCT_ID = 'fengshui_premium';
 // Shown only until the store has answered; the real price comes from App Store / Google Play (launch price €4.99).
-export const FALLBACK_PRICE = lang === 'de' ? '4,99 €' : '€4.99';
+export const FALLBACK_PRICE = lang === 'en' ? '€4.99' : '4,99 €';
 
 /** Website version: Premium content is shown as "in the app" instead of a purchase. */
 export const WEB = WEB_BUILD;

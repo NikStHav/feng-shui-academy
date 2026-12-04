@@ -20,7 +20,7 @@ if (shots) await mkdir(new URL('./out/', import.meta.url), { recursive: true });
 
 const browser = await chromium.launch();
 let failed = false;
-for (const locale of ['en-GB', 'de-DE']) {
+for (const locale of ['en-GB', 'de-DE', 'es-ES']) {
   const errors = [];
   // Without Premium: lessons 7–16 show the paywall and the Premium screen offers the purchase.
   {
@@ -123,7 +123,7 @@ for (const locale of ['en-GB', 'de-DE']) {
       await page.click('#hform button[type=submit]');
       await page.waitForSelector('#hgrid');
       const hero = await page.locator('.hero').innerText();
-      if (!/Periode? 9 /.test(hero)) errors.push(`home: 2024 after Li Chun should be Period 9 (${hero})`);
+      if (!/Perio(de?|do) 9 /.test(hero)) errors.push(`home: 2024 after Li Chun should be Period 9 (${hero})`);
     }
     const missing = await page.evaluate(() => [...(window.__i18nMissing || [])]);
     if (missing.length) errors.push(`${hash}: missing ${locale}: ${missing.join(' | ')}`);

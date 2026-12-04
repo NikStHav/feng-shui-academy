@@ -27,17 +27,18 @@ const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.strin
 
 // ---------- words ----------
 const DIRS = {
-  N: { en: ['North', 'N'], de: ['Norden', 'N'] }, NE: { en: ['Northeast', 'NE'], de: ['Nordosten', 'NO'] },
-  E: { en: ['East', 'E'], de: ['Osten', 'O'] }, SE: { en: ['Southeast', 'SE'], de: ['Südosten', 'SO'] },
-  S: { en: ['South', 'S'], de: ['Süden', 'S'] }, SW: { en: ['Southwest', 'SW'], de: ['Südwesten', 'SW'] },
-  W: { en: ['West', 'W'], de: ['Westen', 'W'] }, NW: { en: ['Northwest', 'NW'], de: ['Nordwesten', 'NW'] },
-  C: { en: ['Centre', 'Centre'], de: ['Mitte', 'Mitte'] },
+  N: { en: ['North', 'N'], de: ['Norden', 'N'], es: ['Norte', 'N'] }, NE: { en: ['Northeast', 'NE'], de: ['Nordosten', 'NO'], es: ['Noreste', 'NE'] },
+  E: { en: ['East', 'E'], de: ['Osten', 'O'], es: ['Este', 'E'] }, SE: { en: ['Southeast', 'SE'], de: ['Südosten', 'SO'], es: ['Sureste', 'SE'] },
+  S: { en: ['South', 'S'], de: ['Süden', 'S'], es: ['Sur', 'S'] }, SW: { en: ['Southwest', 'SW'], de: ['Südwesten', 'SW'], es: ['Suroeste', 'SO'] },
+  W: { en: ['West', 'W'], de: ['Westen', 'W'], es: ['Oeste', 'O'] }, NW: { en: ['Northwest', 'NW'], de: ['Nordwesten', 'NW'], es: ['Noroeste', 'NO'] },
+  C: { en: ['Centre', 'Centre'], de: ['Mitte', 'Mitte'], es: ['Centro', 'Centro'] },
 };
 const dirName = (p) => pick(DIRS[p])[0];
 const dirShort = (p) => pick(DIRS[p])[1];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const mountainCode = (m) => `${dirShort(m.palace)}${m.sub}`;
-const degRange = (m) => `${String(m.from).replace('.', lang === 'de' ? ',' : '.')}°–${String(m.to).replace('.', lang === 'de' ? ',' : '.')}°`;
+const dec = (n) => String(n).replace('.', lang === 'en' ? '.' : ',');
+const degRange = (m) => `${dec(m.from)}°–${dec(m.to)}°`;
 
 const fmtDate = (ms, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat(LOCALE, opts).format(new Date(ms));
 const fmtDateTime = (ms) => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));

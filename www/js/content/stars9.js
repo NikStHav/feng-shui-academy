@@ -70,3 +70,10 @@ export const REMEDIES = {
   7: { en: 'Water weakens the metal of the 7: still water, black or dark blue. The tradition avoids adding more metal and earth here.', de: 'Wasser schwächt das Metall der 7: stilles Wasser, Schwarz oder Dunkelblau. Mehr Metall und Erde vermeidet die Tradition hier.' },
   9: { en: 'When the 9 is untimely or meets the 7, earth calms its fire: ceramics, stones, earth colours.', de: 'Ist die 9 unzeitgemäß oder trifft sie auf die 7, beruhigt Erde ihr Feuer: Keramik, Steine, Erdfarben.' },
 };
+
+// Spanish (content/es/stars9.js)
+import { TIMELINESS_ES, STAR_MEANINGS_ES, COMBOS_ES, REMEDIES_ES } from './es/stars9.js';
+for (const k of Object.keys(TIMELINESS)) TIMELINESS[k].es = TIMELINESS_ES[k];
+for (const k of Object.keys(STAR_MEANINGS)) STAR_MEANINGS[k].es = STAR_MEANINGS_ES[k];
+for (const k of Object.keys(COMBOS)) COMBOS[k].es = COMBOS_ES[k];
+for (const k of Object.keys(REMEDIES)) REMEDIES[k].es = REMEDIES_ES[k];

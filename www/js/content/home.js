@@ -51,3 +51,8 @@ export const WARNINGS = {
     en: 'The facing is within 3° of the edge of its mountain, on a side where the tradition uses replacement stars (替卦), so the chart uses them. Not every school does this; you can turn it off when you edit the home.',
     de: 'Die Ausrichtung liegt innerhalb von 3° am Rand ihres Berges, auf einer Seite, an der die Tradition Ersatzsterne (替卦) verwendet, daher nutzt die Karte sie. Nicht jede Schule tut das; Sie können es beim Bearbeiten der Wohnung ausschalten.' },
 };
+
+// Spanish (content/es/home.js)
+import { FORMATIONS_ES, WARNINGS_ES } from './es/home.js';
+for (const k of Object.keys(FORMATIONS)) FORMATIONS[k].es = FORMATIONS_ES[k];
+for (const k of Object.keys(WARNINGS)) WARNINGS[k].es = WARNINGS_ES[k];

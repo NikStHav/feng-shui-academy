@@ -25,7 +25,7 @@ export const SCHOOL = {
 
 // Classical texts first, then modern books, with what the app takes from each. `cite` is a string when it reads the
 // same in both languages.
-export const citeOf = (s, l) => (typeof s.cite === 'string' ? s.cite : s.cite[l]);
+export const citeOf = (s, l) => (typeof s.cite === 'string' ? s.cite : s.cite[l] ?? s.cite.en);
 export const SOURCES = [
   { cite: { en: 'Qing Nang Ao Yu 青囊奧語 and Tian Yu Jing 天玉經, attributed to Yang Yunsong 楊筠松 (Tang dynasty)', de: 'Qing Nang Ao Yu 青囊奧語 und Tian Yu Jing 天玉經, Yang Yunsong 楊筠松 zugeschrieben (Tang-Dynastie)' },
     en: 'The classical verses of Xuan Kong: the 24 mountains, yin and yang of the mountains, the idea of time and direction together.',
@@ -74,3 +74,13 @@ export const CHOICES = [
     en: { point: 'Void lines (空亡)', use: 'A warning within 1.5° of the line between two mountains or two palaces.', other: 'Schools draw this zone with different widths, some up to 3°.' },
     de: { point: 'Leere Linien (空亡)', use: 'Eine Warnung innerhalb von 1,5° an der Linie zwischen zwei Bergen oder zwei Palästen.', other: 'Die Schulen ziehen diese Zone unterschiedlich breit, manche bis 3°.' } },
 ];
+
+// Spanish (content/es/sources.js)
+import { SCHOOL_ES, SOURCES_ES, CHOICES_ES } from './es/sources.js';
+SCHOOL.es = SCHOOL_ES;
+SOURCES.forEach((s, i) => {
+  const [cite, text] = SOURCES_ES[i];
+  if (cite) s.cite = typeof s.cite === 'string' ? { en: s.cite, de: s.cite, es: cite } : { ...s.cite, es: cite };
+  s.es = text;
+});
+for (const c of CHOICES) c.es = CHOICES_ES[c.id];
